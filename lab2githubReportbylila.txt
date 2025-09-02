@@ -1,0 +1,269 @@
+Microsoft Windows [Version 10.0.19045.6093]
+(c) Microsoft Corporation. All rights reserved.
+
+C:\Users\HP>mysql -u root
+Welcome to the MariaDB monitor.  Commands end with ; or \g.
+Your MariaDB connection id is 11
+Server version: 10.4.32-MariaDB mariadb.org binary distribution
+
+Copyright (c) 2000, 2018, Oracle, MariaDB Corporation Ab and others.
+
+Type 'help;' or '\h' for help. Type '\c' to clear the current input statement.
+
+MariaDB [(none)]> CREATE DATABASE collegeDB;
+Query OK, 1 row affected (4.784 sec)
+
+MariaDB [(none)]> USE collegeDB;
+Database changed
+MariaDB [collegeDB]> CREATE TABLE student (
+    ->     s_id INT PRIMARY KEY,
+    ->     s_name VARCHAR(50),
+    ->     age INT,
+    ->     city VARCHAR(30)
+    -> );
+Query OK, 0 rows affected (3.965 sec)
+
+MariaDB [collegeDB]>
+MariaDB [collegeDB]> describe student;
++--------+-------------+------+-----+---------+-------+
+| Field  | Type        | Null | Key | Default | Extra |
++--------+-------------+------+-----+---------+-------+
+| s_id   | int(11)     | NO   | PRI | NULL    |       |
+| s_name | varchar(50) | YES  |     | NULL    |       |
+| age    | int(11)     | YES  |     | NULL    |       |
+| city   | varchar(30) | YES  |     | NULL    |       |
++--------+-------------+------+-----+---------+-------+
+4 rows in set (1.487 sec)
+
+MariaDB [collegeDB]> CREATE TABLE course (
+    ->     course_id INT PRIMARY KEY,
+    ->     course_name VARCHAR(50),
+    ->     duration INT,
+    ->     fees DECIMAL(10,2)
+    -> );
+Query OK, 0 rows affected (0.437 sec)
+
+MariaDB [collegeDB]> describe coourse;
+ERROR 1146 (42S02): Table 'collegedb.coourse' doesn't exist
+MariaDB [collegeDB]> describe course;
++-------------+---------------+------+-----+---------+-------+
+| Field       | Type          | Null | Key | Default | Extra |
++-------------+---------------+------+-----+---------+-------+
+| course_id   | int(11)       | NO   | PRI | NULL    |       |
+| course_name | varchar(50)   | YES  |     | NULL    |       |
+| duration    | int(11)       | YES  |     | NULL    |       |
+| fees        | decimal(10,2) | YES  |     | NULL    |       |
++-------------+---------------+------+-----+---------+-------+
+4 rows in set (0.220 sec)
+
+MariaDB [collegeDB]> CREATE TABLE faculty (
+    ->     f_id INT PRIMARY KEY,
+    ->     f_name VARCHAR(50),
+    ->     department VARCHAR(30),
+    ->     salary DECIMAL(10,2)
+    -> );
+Query OK, 0 rows affected (0.303 sec)
+
+MariaDB [collegeDB]> describe faculty;
++------------+---------------+------+-----+---------+-------+
+| Field      | Type          | Null | Key | Default | Extra |
++------------+---------------+------+-----+---------+-------+
+| f_id       | int(11)       | NO   | PRI | NULL    |       |
+| f_name     | varchar(50)   | YES  |     | NULL    |       |
+| department | varchar(30)   | YES  |     | NULL    |       |
+| salary     | decimal(10,2) | YES  |     | NULL    |       |
++------------+---------------+------+-----+---------+-------+
+4 rows in set (0.164 sec)
+
+MariaDB [collegeDB]> INSERT INTO student VALUES (101,'Adam',19,'Pokhara');
+Query OK, 1 row affected (0.248 sec)
+
+MariaDB [collegeDB]> INSERT INTO student VALUES (102,'Alex',20,'Kathmandu');
+Query OK, 1 row affected (0.215 sec)
+
+MariaDB [collegeDB]> INSERT INTO student VALUES (103,'Chris',18,'Butwal');
+Query OK, 1 row affected (0.099 sec)
+
+MariaDB [collegeDB]> select*from student;
++------+--------+------+-----------+
+| s_id | s_name | age  | city      |
++------+--------+------+-----------+
+|  101 | Adam   |   19 | Pokhara   |
+|  102 | Alex   |   20 | Kathmandu |
+|  103 | Chris  |   18 | Butwal    |
++------+--------+------+-----------+
+3 rows in set (0.024 sec)
+
+MariaDB [collegeDB]> INSERT INTO course VALUES (1,'Database Systems',6,12000.50);
+Query OK, 1 row affected (0.113 sec)
+
+MariaDB [collegeDB]> INSERT INTO course VALUES (2,'Computer Networks',5,10000.00);
+Query OK, 1 row affected (0.064 sec)
+
+MariaDB [collegeDB]> INSERT INTO course VALUES (3,'Operating Systems',4,8000.00);
+Query OK, 1 row affected (0.091 sec)
+
+MariaDB [collegeDB]> select*from course;
++-----------+-------------------+----------+----------+
+| course_id | course_name       | duration | fees     |
++-----------+-------------------+----------+----------+
+|         1 | Database Systems  |        6 | 12000.50 |
+|         2 | Computer Networks |        5 | 10000.00 |
+|         3 | Operating Systems |        4 |  8000.00 |
++-----------+-------------------+----------+----------+
+3 rows in set (0.000 sec)
+
+MariaDB [collegeDB]> INSERT INTO faculty VALUES (1,'Dr. Smith','Computer Science',55000.00);
+Query OK, 1 row affected (0.056 sec)
+
+MariaDB [collegeDB]> INSERT INTO faculty VALUES (2,'Dr. John','Information Tech',48000.00);
+Query OK, 1 row affected (0.030 sec)
+
+MariaDB [collegeDB]> INSERT INTO faculty VALUES (3,'Dr. Anita','Mathematics',50000.00);
+Query OK, 1 row affected (0.093 sec)
+
+MariaDB [collegeDB]> select*from faculty;
++------+-----------+------------------+----------+
+| f_id | f_name    | department       | salary   |
++------+-----------+------------------+----------+
+|    1 | Dr. Smith | Computer Science | 55000.00 |
+|    2 | Dr. John  | Information Tech | 48000.00 |
+|    3 | Dr. Anita | Mathematics      | 50000.00 |
++------+-----------+------------------+----------+
+3 rows in set (0.025 sec)
+
+MariaDB [collegeDB]> SELECT * FROM student;
++------+--------+------+-----------+
+| s_id | s_name | age  | city      |
++------+--------+------+-----------+
+|  101 | Adam   |   19 | Pokhara   |
+|  102 | Alex   |   20 | Kathmandu |
+|  103 | Chris  |   18 | Butwal    |
++------+--------+------+-----------+
+3 rows in set (0.001 sec)
+
+MariaDB [collegeDB]> SELECT s_name, city FROM student;
++--------+-----------+
+| s_name | city      |
++--------+-----------+
+| Adam   | Pokhara   |
+| Alex   | Kathmandu |
+| Chris  | Butwal    |
++--------+-----------+
+3 rows in set (0.012 sec)
+
+MariaDB [collegeDB]> SELECT * FROM student WHERE age > 18;
++------+--------+------+-----------+
+| s_id | s_name | age  | city      |
++------+--------+------+-----------+
+|  101 | Adam   |   19 | Pokhara   |
+|  102 | Alex   |   20 | Kathmandu |
++------+--------+------+-----------+
+2 rows in set (0.256 sec)
+
+MariaDB [collegeDB]> SELECT * FROM course ORDER BY fees DESC;
++-----------+-------------------+----------+----------+
+| course_id | course_name       | duration | fees     |
++-----------+-------------------+----------+----------+
+|         1 | Database Systems  |        6 | 12000.50 |
+|         2 | Computer Networks |        5 | 10000.00 |
+|         3 | Operating Systems |        4 |  8000.00 |
++-----------+-------------------+----------+----------+
+3 rows in set (0.198 sec)
+
+MariaDB [collegeDB]> SELECT AVG(fees) AS average_fees FROM course;
++--------------+
+| average_fees |
++--------------+
+| 10000.166667 |
++--------------+
+1 row in set (0.133 sec)
+
+MariaDB [collegeDB]> UPDATE student SET age = 21 WHERE s_id = 102;
+Query OK, 1 row affected (0.194 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+MariaDB [collegeDB]> select*from student;
++------+--------+------+-----------+
+| s_id | s_name | age  | city      |
++------+--------+------+-----------+
+|  101 | Adam   |   19 | Pokhara   |
+|  102 | Alex   |   21 | Kathmandu |
+|  103 | Chris  |   18 | Butwal    |
++------+--------+------+-----------+
+3 rows in set (0.001 sec)
+
+MariaDB [collegeDB]> UPDATE faculty SET salary = 60000, department = 'AI' WHERE f_id = 1;
+Query OK, 1 row affected (0.192 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+MariaDB [collegeDB]> select*From faculty;
++------+-----------+------------------+----------+
+| f_id | f_name    | department       | salary   |
++------+-----------+------------------+----------+
+|    1 | Dr. Smith | AI               | 60000.00 |
+|    2 | Dr. John  | Information Tech | 48000.00 |
+|    3 | Dr. Anita | Mathematics      | 50000.00 |
++------+-----------+------------------+----------+
+3 rows in set (0.001 sec)
+
+MariaDB [collegeDB]> UPDATE course SET duration = 12;
+Query OK, 3 rows affected (0.049 sec)
+Rows matched: 3  Changed: 3  Warnings: 0
+
+MariaDB [collegeDB]> select*from course;
++-----------+-------------------+----------+----------+
+| course_id | course_name       | duration | fees     |
++-----------+-------------------+----------+----------+
+|         1 | Database Systems  |       12 | 12000.50 |
+|         2 | Computer Networks |       12 | 10000.00 |
+|         3 | Operating Systems |       12 |  8000.00 |
++-----------+-------------------+----------+----------+
+3 rows in set (0.003 sec)
+
+MariaDB [collegeDB]> DELETE FROM student WHERE s_id = 103;
+Query OK, 1 row affected (0.174 sec)
+
+MariaDB [collegeDB]> select*from student;
++------+--------+------+-----------+
+| s_id | s_name | age  | city      |
++------+--------+------+-----------+
+|  101 | Adam   |   19 | Pokhara   |
+|  102 | Alex   |   21 | Kathmandu |
++------+--------+------+-----------+
+2 rows in set (0.002 sec)
+
+MariaDB [collegeDB]> DELETE FROM course;
+Query OK, 3 rows affected (0.084 sec)
+
+MariaDB [collegeDB]> select*from course;
+Empty set (0.001 sec)
+
+MariaDB [collegeDB]> SELECT * FROM student;
++------+--------+------+-----------+
+| s_id | s_name | age  | city      |
++------+--------+------+-----------+
+|  101 | Adam   |   19 | Pokhara   |
+|  102 | Alex   |   21 | Kathmandu |
++------+--------+------+-----------+
+2 rows in set (0.001 sec)
+
+MariaDB [collegeDB]> SELECT * FROM course;
+Empty set (0.001 sec)
+
+MariaDB [collegeDB]> SELECT * FROM faculty;
++------+-----------+------------------+----------+
+| f_id | f_name    | department       | salary   |
++------+-----------+------------------+----------+
+|    1 | Dr. Smith | AI               | 60000.00 |
+|    2 | Dr. John  | Information Tech | 48000.00 |
+|    3 | Dr. Anita | Mathematics      | 50000.00 |
++------+-----------+------------------+----------+
+3 rows in set (0.001 sec)
+
+MariaDB [collegeDB]>
+
+
+
+
+

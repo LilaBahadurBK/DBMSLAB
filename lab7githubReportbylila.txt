@@ -1,0 +1,494 @@
+Microsoft Windows [Version 10.0.19045.6093]
+(c) Microsoft Corporation. All rights reserved.
+
+C:\Users\HP>use lab7;
+'use' is not recognized as an internal or external command,
+operable program or batch file.
+
+C:\Users\HP>mysql -u root
+Welcome to the MariaDB monitor.  Commands end with ; or \g.
+Your MariaDB connection id is 10
+Server version: 10.4.32-MariaDB mariadb.org binary distribution
+
+Copyright (c) 2000, 2018, Oracle, MariaDB Corporation Ab and others.
+
+Type 'help;' or '\h' for help. Type '\c' to clear the current input statement.
+
+MariaDB [(none)]> create database lab7;
+ERROR 1007 (HY000): Can't create database 'lab7'; database exists
+MariaDB [(none)]> use lab7;
+Database changed
+MariaDB [lab7]> CREATE TABLE employees (
+    ->     emp_id INT PRIMARY KEY,
+    ->     emp_name VARCHAR(50),
+    ->     emp_mobile VARCHAR(15)
+    -> ;
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '' at line 4
+MariaDB [lab7]> CREATE TABLE employees (
+    ->     emp_id INT PRIMARY KEY,
+    ->     emp_name VARCHAR(50),
+    ->     emp_mobile VARCHAR(15));
+ERROR 1050 (42S01): Table 'employees' already exists
+MariaDB [lab7]> CREATE TABLE employees (
+    ->     emp_id INT PRIMARY KEY,
+    ->     emp_name VARCHAR(50),
+    ->     emp_mobile VARCHAR(15)
+    -> );
+ERROR 1050 (42S01): Table 'employees' already exists
+MariaDB [lab7]> CREATE TABLE employee_skills (
+    ->     emp_id INT,
+    ->     emp_skill VARCHAR(50),
+    ->     PRIMARY KEY (emp_id, emp_skill),
+    ->     FOREIGN KEY (emp_id) REFERENCES employees(emp_id)
+    -> );
+ERROR 1050 (42S01): Table 'employee_skills' already exists
+MariaDB [lab7]> describe employees;
++------------+-------------+------+-----+---------+-------+
+| Field      | Type        | Null | Key | Default | Extra |
++------------+-------------+------+-----+---------+-------+
+| emp_id     | int(11)     | NO   | PRI | NULL    |       |
+| emp_name   | varchar(50) | YES  |     | NULL    |       |
+| emp_mobile | varchar(15) | YES  |     | NULL    |       |
++------------+-------------+------+-----+---------+-------+
+3 rows in set (0.245 sec)
+
+MariaDB [lab7]> describe employee_skills;
++-----------+-------------+------+-----+---------+-------+
+| Field     | Type        | Null | Key | Default | Extra |
++-----------+-------------+------+-----+---------+-------+
+| emp_id    | int(11)     | NO   | PRI | NULL    |       |
+| emp_skill | varchar(50) | NO   | PRI | NULL    |       |
++-----------+-------------+------+-----+---------+-------+
+2 rows in set (0.154 sec)
+
+MariaDB [lab7]> INSERT INTO employees VALUES
+    -> (1, 'John Tick', '9999957773'),
+    -> (2, 'Darth Trader', '8888853337'),
+    -> (3, 'Rony Shark', '7777720008');
+Query OK, 3 rows affected (0.299 sec)
+Records: 3  Duplicates: 0  Warnings: 0
+
+MariaDB [lab7]> select*from employees values;
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'values' at line 1
+MariaDB [lab7]> select*from employees;
++--------+--------------+------------+
+| emp_id | emp_name     | emp_mobile |
++--------+--------------+------------+
+|      1 | John Tick    | 9999957773 |
+|      2 | Darth Trader | 8888853337 |
+|      3 | Rony Shark   | 7777720008 |
++--------+--------------+------------+
+3 rows in set (0.002 sec)
+
+MariaDB [lab7]> INSERT INTO employee_skills VALUES
+    -> (1, 'Python'),
+    -> (1, 'JavaScript'),
+    -> (2, 'HTML'),
+    -> (2, 'CSS'),
+    -> (2, 'JavaScript'),
+    -> (3, 'Java'),
+    -> (3, 'Linux'),
+    -> (3, 'C++');
+Query OK, 8 rows affected (0.235 sec)
+Records: 8  Duplicates: 0  Warnings: 0
+
+MariaDB [lab7]> select*from employee_skills;
++--------+------------+
+| emp_id | emp_skill  |
++--------+------------+
+|      1 | JavaScript |
+|      1 | Python     |
+|      2 | CSS        |
+|      2 | HTML       |
+|      2 | JavaScript |
+|      3 | C++        |
+|      3 | Java       |
+|      3 | Linux      |
++--------+------------+
+8 rows in set (0.001 sec)
+
+MariaDB [lab7]> SELECT e.emp_id, e.emp_name, e.emp_mobile, es.emp_skill
+    -> FROM employees e
+    -> INNER JOIN employee_skills es ON e.emp_id = es.emp_id
+    -> ORDER BY e.emp_id, es.emp_skill;
++--------+--------------+------------+------------+
+| emp_id | emp_name     | emp_mobile | emp_skill  |
++--------+--------------+------------+------------+
+|      1 | John Tick    | 9999957773 | JavaScript |
+|      1 | John Tick    | 9999957773 | Python     |
+|      2 | Darth Trader | 8888853337 | CSS        |
+|      2 | Darth Trader | 8888853337 | HTML       |
+|      2 | Darth Trader | 8888853337 | JavaScript |
+|      3 | Rony Shark   | 7777720008 | C++        |
+|      3 | Rony Shark   | 7777720008 | Java       |
+|      3 | Rony Shark   | 7777720008 | Linux      |
++--------+--------------+------------+------------+
+8 rows in set (0.096 sec)
+
+MariaDB [lab7]> -- Partial dependencies:
+MariaDB [lab7]> -- student_name depends only on student_id
+MariaDB [lab7]> -- subject_name and teacher_name depend only on subject_id
+MariaDB [lab7]> -- Only marks depends on full composite key (student_id, subject_id)
+MariaDB [lab7]> CREATE TABLE students (
+    ->     student_id INT PRIMARY KEY,
+    ->     student_name VARCHAR(50)
+    -> );
+ERROR 1050 (42S01): Table 'students' already exists
+MariaDB [lab7]> describe students;
++--------------+-------------+------+-----+---------+-------+
+| Field        | Type        | Null | Key | Default | Extra |
++--------------+-------------+------+-----+---------+-------+
+| student_id   | int(11)     | NO   | PRI | NULL    |       |
+| student_name | varchar(50) | YES  |     | NULL    |       |
++--------------+-------------+------+-----+---------+-------+
+2 rows in set (0.417 sec)
+
+MariaDB [lab7]> describe subjects;
++--------------+-------------+------+-----+---------+-------+
+| Field        | Type        | Null | Key | Default | Extra |
++--------------+-------------+------+-----+---------+-------+
+| subject_id   | int(11)     | NO   | PRI | NULL    |       |
+| subject_name | varchar(50) | YES  |     | NULL    |       |
+| teacher_name | varchar(50) | YES  |     | NULL    |       |
++--------------+-------------+------+-----+---------+-------+
+3 rows in set (0.194 sec)
+
+MariaDB [lab7]> CREATE TABLE student_marks (
+    ->     student_id INT,
+    ->     subject_id INT,
+    ->     marks INT,
+    ->     PRIMARY KEY (student_id, subject_id),
+    ->     FOREIGN KEY (student_id) REFERENCES students(student_id),
+    ->     FOREIGN KEY (subject_id) REFERENCES subjects(subject_id)
+    -> );
+ERROR 1050 (42S01): Table 'student_marks' already exists
+MariaDB [lab7]> describe student_marks;
++------------+---------+------+-----+---------+-------+
+| Field      | Type    | Null | Key | Default | Extra |
++------------+---------+------+-----+---------+-------+
+| student_id | int(11) | NO   | PRI | NULL    |       |
+| subject_id | int(11) | NO   | PRI | NULL    |       |
+| marks      | int(11) | YES  |     | NULL    |       |
++------------+---------+------+-----+---------+-------+
+3 rows in set (0.156 sec)
+
+MariaDB [lab7]> INSERT INTO students VALUES
+    -> (1, 'Akon'),
+    -> (2, 'Bkon');
+Query OK, 2 rows affected (0.257 sec)
+Records: 2  Duplicates: 0  Warnings: 0
+
+MariaDB [lab7]> select*from students;
++------------+--------------+
+| student_id | student_name |
++------------+--------------+
+|          1 | Akon         |
+|          2 | Bkon         |
++------------+--------------+
+2 rows in set (0.001 sec)
+
+MariaDB [lab7]> INSERT INTO subjects VALUES
+    -> (1, 'C Language', 'Miss. Sita'),
+    -> (2, 'DSA', 'Mr. Dilip'),
+    -> (3, 'Operating System', 'Mr. Lata');
+Query OK, 3 rows affected (0.092 sec)
+Records: 3  Duplicates: 0  Warnings: 0
+
+MariaDB [lab7]> select*from subjects;
++------------+------------------+--------------+
+| subject_id | subject_name     | teacher_name |
++------------+------------------+--------------+
+|          1 | C Language       | Miss. Sita   |
+|          2 | DSA              | Mr. Dilip    |
+|          3 | Operating System | Mr. Lata     |
++------------+------------------+--------------+
+3 rows in set (0.001 sec)
+
+MariaDB [lab7]> INSERT INTO student_marks VALUES
+    -> (1, 1, 70),
+    -> (1, 2, 82),
+    -> (2, 3, 65);
+Query OK, 3 rows affected (0.147 sec)
+Records: 3  Duplicates: 0  Warnings: 0
+
+MariaDB [lab7]> select*from  student_marks;
++------------+------------+-------+
+| student_id | subject_id | marks |
++------------+------------+-------+
+|          1 |          1 |    70 |
+|          1 |          2 |    82 |
+|          2 |          3 |    65 |
++------------+------------+-------+
+3 rows in set (0.001 sec)
+
+MariaDB [lab7]> SELECT s.student_id, s.student_name, sub.subject_name, sm.marks, sub.teacher_name
+    -> FROM students s
+    -> INNER JOIN student_marks sm ON s.student_id = sm.student_id
+    -> INNER JOIN subjects sub ON sm.subject_id = sub.subject_id
+    -> ORDER BY s.student_id;
++------------+--------------+------------------+-------+--------------+
+| student_id | student_name | subject_name     | marks | teacher_name |
++------------+--------------+------------------+-------+--------------+
+|          1 | Akon         | C Language       |    70 | Miss. Sita   |
+|          1 | Akon         | DSA              |    82 | Mr. Dilip    |
+|          2 | Bkon         | Operating System |    65 | Mr. Lata     |
++------------+--------------+------------------+-------+--------------+
+3 rows in set (0.030 sec)
+
+MariaDB [lab7]> -- Transitive dependency: emp_zip → emp_state, emp_city, emp_district
+MariaDB [lab7]> CREATE TABLE employees_location (
+    ->     emp_id INT PRIMARY KEY,
+    ->     emp_name VARCHAR(50),
+    ->     emp_zip VARCHAR(10)
+    -> );
+Query OK, 0 rows affected (1.006 sec)
+
+MariaDB [lab7]> describe employees_location;
++----------+-------------+------+-----+---------+-------+
+| Field    | Type        | Null | Key | Default | Extra |
++----------+-------------+------+-----+---------+-------+
+| emp_id   | int(11)     | NO   | PRI | NULL    |       |
+| emp_name | varchar(50) | YES  |     | NULL    |       |
+| emp_zip  | varchar(10) | YES  |     | NULL    |       |
++----------+-------------+------+-----+---------+-------+
+3 rows in set (0.137 sec)
+
+MariaDB [lab7]> CREATE TABLE zip_codes (
+    ->     emp_zip VARCHAR(10) PRIMARY KEY,
+    ->     emp_state VARCHAR(50),
+    ->     emp_city VARCHAR(50),
+    ->     emp_district VARCHAR(50)
+    -> );
+ERROR 1050 (42S01): Table 'zip_codes' already exists
+MariaDB [lab7]> describe  zip_codes;
++--------------+-------------+------+-----+---------+-------+
+| Field        | Type        | Null | Key | Default | Extra |
++--------------+-------------+------+-----+---------+-------+
+| emp_zip      | varchar(10) | NO   | PRI | NULL    |       |
+| emp_state    | varchar(50) | YES  |     | NULL    |       |
+| emp_city     | varchar(50) | YES  |     | NULL    |       |
+| emp_district | varchar(50) | YES  |     | NULL    |       |
++--------------+-------------+------+-----+---------+-------+
+4 rows in set (0.147 sec)
+
+MariaDB [lab7]> INSERT INTO employees_location VALUES
+    -> (1, 'Aiyana', '28002'),
+    -> (2, 'Sita', '28008'),
+    -> (3, 'Radha', '28007'),
+    -> (4, 'Saru', '28007'),
+    -> (5, 'Romi', '28008');
+Query OK, 5 rows affected (0.185 sec)
+Records: 5  Duplicates: 0  Warnings: 0
+
+MariaDB [lab7]> select*from employees_location;
++--------+----------+---------+
+| emp_id | emp_name | emp_zip |
++--------+----------+---------+
+|      1 | Aiyana   | 28002   |
+|      2 | Sita     | 28008   |
+|      3 | Radha    | 28007   |
+|      4 | Saru     | 28007   |
+|      5 | Romi     | 28008   |
++--------+----------+---------+
+5 rows in set (0.001 sec)
+
+MariaDB [lab7]> INSERT INTO zip_codes VALUES
+    -> ('28002', 'State1', 'Pokhara', 'Kaski'),
+    -> ('28008', 'State2', 'Janakpur', 'Sarlahi'),
+    -> ('28007', 'State3', 'Kathmandhu', 'Ktm');
+Query OK, 3 rows affected (0.164 sec)
+Records: 3  Duplicates: 0  Warnings: 0
+
+MariaDB [lab7]> select*from  zip_codes;
++---------+-----------+------------+--------------+
+| emp_zip | emp_state | emp_city   | emp_district |
++---------+-----------+------------+--------------+
+| 28002   | State1    | Pokhara    | Kaski        |
+| 28007   | State3    | Kathmandhu | Ktm          |
+| 28008   | State2    | Janakpur   | Sarlahi      |
++---------+-----------+------------+--------------+
+3 rows in set (0.000 sec)
+
+MariaDB [lab7]> SELECT e.emp_id, e.emp_name, e.emp_zip, z.emp_city, z.emp_district
+    -> FROM employees_location e
+    -> LEFT JOIN zip_codes z ON e.emp_zip = z.emp_zip
+    -> ORDER BY e.emp_id;
++--------+----------+---------+------------+--------------+
+| emp_id | emp_name | emp_zip | emp_city   | emp_district |
++--------+----------+---------+------------+--------------+
+|      1 | Aiyana   | 28002   | Pokhara    | Kaski        |
+|      2 | Sita     | 28008   | Janakpur   | Sarlahi      |
+|      3 | Radha    | 28007   | Kathmandhu | Ktm          |
+|      4 | Saru     | 28007   | Kathmandhu | Ktm          |
+|      5 | Romi     | 28008   | Janakpur   | Sarlahi      |
++--------+----------+---------+------------+--------------+
+5 rows in set (0.166 sec)
+
+MariaDB [lab7]> -- BCNF violation: professor → subject
+MariaDB [lab7]> CREATE TABLE professors (
+    ->     professor VARCHAR(20) PRIMARY KEY,
+    ->     subject VARCHAR(20)
+    -> );
+Query OK, 0 rows affected (0.491 sec)
+
+MariaDB [lab7]>
+MariaDB [lab7]> describe  professors;
++-----------+-------------+------+-----+---------+-------+
+| Field     | Type        | Null | Key | Default | Extra |
++-----------+-------------+------+-----+---------+-------+
+| professor | varchar(20) | NO   | PRI | NULL    |       |
+| subject   | varchar(20) | YES  |     | NULL    |       |
++-----------+-------------+------+-----+---------+-------+
+2 rows in set (0.027 sec)
+
+MariaDB [lab7]> CREATE TABLE student_professors (
+    ->     student_id INT,
+    ->     professor VARCHAR(20),
+    ->     PRIMARY KEY (student_id, professor),
+    ->     FOREIGN KEY (professor) REFERENCES professors(professor)
+    -> );
+Query OK, 0 rows affected (0.427 sec)
+
+MariaDB [lab7]> describe  student_professors;
++------------+-------------+------+-----+---------+-------+
+| Field      | Type        | Null | Key | Default | Extra |
++------------+-------------+------+-----+---------+-------+
+| student_id | int(11)     | NO   | PRI | NULL    |       |
+| professor  | varchar(20) | NO   | PRI | NULL    |       |
++------------+-------------+------+-----+---------+-------+
+2 rows in set (0.162 sec)
+
+MariaDB [lab7]> INSERT INTO professors VALUES
+    -> ('P.Java', 'Java'),
+    -> ('P.Cpp', 'C++'),
+    -> ('P.Java2', 'Java'),
+    -> ('P.Chash', 'C#');
+Query OK, 4 rows affected (0.183 sec)
+Records: 4  Duplicates: 0  Warnings: 0
+
+MariaDB [lab7]> select*from professors;
++-----------+---------+
+| professor | subject |
++-----------+---------+
+| P.Chash   | C#      |
+| P.Cpp     | C++     |
+| P.Java    | Java    |
+| P.Java2   | Java    |
++-----------+---------+
+4 rows in set (0.000 sec)
+
+MariaDB [lab7]> INSERT INTO student_professors VALUES
+    -> (101, 'P.Java'),
+    -> (101, 'P.Cpp'),
+    -> (102, 'P.Java2'),
+    -> (103, 'P.Chash'),
+    -> (104, 'P.Java');
+Query OK, 5 rows affected (0.151 sec)
+Records: 5  Duplicates: 0  Warnings: 0
+
+MariaDB [lab7]> select *from  student_professors;
++------------+-----------+
+| student_id | professor |
++------------+-----------+
+|        101 | P.Cpp     |
+|        101 | P.Java    |
+|        102 | P.Java2   |
+|        103 | P.Chash   |
+|        104 | P.Java    |
++------------+-----------+
+5 rows in set (0.000 sec)
+
+MariaDB [lab7]> SELECT sp.student_id, p.professor, p.subject
+    -> FROM student_professors sp
+    -> INNER JOIN professors p ON sp.professor = p.professor
+    -> ORDER BY sp.student_id;
++------------+-----------+---------+
+| student_id | professor | subject |
++------------+-----------+---------+
+|        101 | P.Java    | Java    |
+|        101 | P.Cpp     | C++     |
+|        102 | P.Java2   | Java    |
+|        103 | P.Chash   | C#      |
+|        104 | P.Java    | Java    |
++------------+-----------+---------+
+5 rows in set (0.001 sec)
+
+MariaDB [lab7]> SELECT s.student_id, s.student_name, sub.subject_name, sm.marks
+    -> FROM students s
+    -> INNER JOIN student_marks sm ON s.student_id = sm.student_id
+    -> INNER JOIN subjects sub ON sm.subject_id = sub.subject_id;
++------------+--------------+------------------+-------+
+| student_id | student_name | subject_name     | marks |
++------------+--------------+------------------+-------+
+|          1 | Akon         | C Language       |    70 |
+|          1 | Akon         | DSA              |    82 |
+|          2 | Bkon         | Operating System |    65 |
++------------+--------------+------------------+-------+
+3 rows in set (0.001 sec)
+
+MariaDB [lab7]> SELECT e.emp_id, e.emp_name, e.emp_zip, z.emp_city, z.emp_district
+    -> FROM employees_location e
+    -> LEFT JOIN zip_codes z ON e.emp_zip = z.emp_zip;
++--------+----------+---------+------------+--------------+
+| emp_id | emp_name | emp_zip | emp_city   | emp_district |
++--------+----------+---------+------------+--------------+
+|      1 | Aiyana   | 28002   | Pokhara    | Kaski        |
+|      2 | Sita     | 28008   | Janakpur   | Sarlahi      |
+|      3 | Radha    | 28007   | Kathmandhu | Ktm          |
+|      4 | Saru     | 28007   | Kathmandhu | Ktm          |
+|      5 | Romi     | 28008   | Janakpur   | Sarlahi      |
++--------+----------+---------+------------+--------------+
+5 rows in set (0.001 sec)
+
+MariaDB [lab7]> SELECT p.professor, p.subject, sp.student_id
+    -> FROM professors p
+    -> RIGHT JOIN student_professors sp ON p.professor = sp.professor
+    -> ORDER BY p.professor;
++-----------+---------+------------+
+| professor | subject | student_id |
++-----------+---------+------------+
+| P.Chash   | C#      |        103 |
+| P.Cpp     | C++     |        101 |
+| P.Java    | Java    |        104 |
+| P.Java    | Java    |        101 |
+| P.Java2   | Java    |        102 |
++-----------+---------+------------+
+5 rows in set (0.001 sec)
+
+MariaDB [lab7]> SELECT e.emp_id, e.emp_name, e.emp_zip, z.emp_city, z.emp_district
+    -> FROM employees_location e
+    -> LEFT JOIN zip_codes z ON e.emp_zip = z.emp_zip
+    -> UNION
+    -> SELECT e.emp_id, e.emp_name, e.emp_zip, z.emp_city, z.emp_district
+    -> FROM employees_location e
+    -> RIGHT JOIN zip_codes z ON e.emp_zip = z.emp_zip;
++--------+----------+---------+------------+--------------+
+| emp_id | emp_name | emp_zip | emp_city   | emp_district |
++--------+----------+---------+------------+--------------+
+|      1 | Aiyana   | 28002   | Pokhara    | Kaski        |
+|      2 | Sita     | 28008   | Janakpur   | Sarlahi      |
+|      3 | Radha    | 28007   | Kathmandhu | Ktm          |
+|      4 | Saru     | 28007   | Kathmandhu | Ktm          |
+|      5 | Romi     | 28008   | Janakpur   | Sarlahi      |
++--------+----------+---------+------------+--------------+
+5 rows in set (0.129 sec)
+
+MariaDB [lab7]> SELECT e1.emp_id AS emp1_id, e1.emp_name AS emp1_name,
+    ->        e2.emp_id AS emp2_id, e2.emp_name AS emp2_name,
+    ->        z.emp_city
+    -> FROM employees_location e1
+    -> INNER JOIN employees_location e2 ON e1.emp_zip = e2.emp_zip AND e1.emp_id < e2.emp_id
+    -> INNER JOIN zip_codes z ON e1.emp_zip = z.emp_zip
+    -> ORDER BY z.emp_city;
++---------+-----------+---------+-----------+------------+
+| emp1_id | emp1_name | emp2_id | emp2_name | emp_city   |
++---------+-----------+---------+-----------+------------+
+|       2 | Sita      |       5 | Romi      | Janakpur   |
+|       3 | Radha     |       4 | Saru      | Kathmandhu |
++---------+-----------+---------+-----------+------------+
+2 rows in set (0.118 sec)
+
+MariaDB [lab7]>
+
+
+

@@ -1,0 +1,242 @@
+Microsoft Windows [Version 10.0.19045.6093]
+(c) Microsoft Corporation. All rights reserved.
+
+C:\Users\HP>mysql -u root
+Welcome to the MariaDB monitor.  Commands end with ; or \g.
+Your MariaDB connection id is 13
+Server version: 10.4.32-MariaDB mariadb.org binary distribution
+
+Copyright (c) 2000, 2018, Oracle, MariaDB Corporation Ab and others.
+
+Type 'help;' or '\h' for help. Type '\c' to clear the current input statement.
+
+MariaDB [(none)]> CREATE DATABASE IF NOT EXISTS BankDB;
+Query OK, 0 rows affected, 1 warning (0.106 sec)
+
+MariaDB [(none)]> USE BankDB;
+Database changed
+MariaDB [BankDB]> CREATE TABLE depositor (
+    ->     cusname VARCHAR(50),
+    ->     accno VARCHAR(20)
+    -> );
+Query OK, 0 rows affected (1.548 sec)
+
+MariaDB [BankDB]> describe depositor;
++---------+-------------+------+-----+---------+-------+
+| Field   | Type        | Null | Key | Default | Extra |
++---------+-------------+------+-----+---------+-------+
+| cusname | varchar(50) | YES  |     | NULL    |       |
+| accno   | varchar(20) | YES  |     | NULL    |       |
++---------+-------------+------+-----+---------+-------+
+2 rows in set (0.291 sec)
+
+MariaDB [BankDB]> CREATE TABLE borrower (
+    ->     cusname VARCHAR(50),
+    ->     loanno VARCHAR(20)
+    -> );
+Query OK, 0 rows affected (0.463 sec)
+
+MariaDB [BankDB]> describe borrower;
++---------+-------------+------+-----+---------+-------+
+| Field   | Type        | Null | Key | Default | Extra |
++---------+-------------+------+-----+---------+-------+
+| cusname | varchar(50) | YES  |     | NULL    |       |
+| loanno  | varchar(20) | YES  |     | NULL    |       |
++---------+-------------+------+-----+---------+-------+
+2 rows in set (0.052 sec)
+
+MariaDB [BankDB]> CREATE TABLE loan (
+    ->     loanno VARCHAR(20) PRIMARY KEY,
+    ->     amount DECIMAL(10,2),
+    ->     branchname VARCHAR(50)
+    -> );
+Query OK, 0 rows affected (0.321 sec)
+
+MariaDB [BankDB]> describe loan;
++------------+---------------+------+-----+---------+-------+
+| Field      | Type          | Null | Key | Default | Extra |
++------------+---------------+------+-----+---------+-------+
+| loanno     | varchar(20)   | NO   | PRI | NULL    |       |
+| amount     | decimal(10,2) | YES  |     | NULL    |       |
+| branchname | varchar(50)   | YES  |     | NULL    |       |
++------------+---------------+------+-----+---------+-------+
+3 rows in set (0.185 sec)
+
+MariaDB [BankDB]> INSERT INTO depositor VALUES
+    -> ('John Smith', 'A101'),
+    -> ('Emma Johnson', 'A102'),
+    -> ('Michael Brown', 'A103'),
+    -> ('Sarah Wilson', 'A104'),
+    -> ('David Lee', 'A105'),
+    -> ('John Smith', 'A106');
+Query OK, 6 rows affected (0.061 sec)
+Records: 6  Duplicates: 0  Warnings: 0
+
+MariaDB [BankDB]> select*from depositor;
++---------------+-------+
+| cusname       | accno |
++---------------+-------+
+| John Smith    | A101  |
+| Emma Johnson  | A102  |
+| Michael Brown | A103  |
+| Sarah Wilson  | A104  |
+| David Lee     | A105  |
+| John Smith    | A106  |
++---------------+-------+
+6 rows in set (0.000 sec)
+
+MariaDB [BankDB]> INSERT INTO borrower VALUES
+    -> ('Emma Johnson', 'L201'),
+    -> ('Michael Brown', 'L202'),
+    -> ('Robert Davis', 'L203'),
+    -> ('Lisa Anderson', 'L204'),
+    -> ('Emma Johnson', 'L205');
+Query OK, 5 rows affected (0.073 sec)
+Records: 5  Duplicates: 0  Warnings: 0
+
+MariaDB [BankDB]> select*from borrower;
++---------------+--------+
+| cusname       | loanno |
++---------------+--------+
+| Emma Johnson  | L201   |
+| Michael Brown | L202   |
+| Robert Davis  | L203   |
+| Lisa Anderson | L204   |
+| Emma Johnson  | L205   |
++---------------+--------+
+5 rows in set (0.000 sec)
+
+MariaDB [BankDB]> INSERT INTO loan VALUES
+    -> ('L201', 3000, 'Pokhara'),
+    -> ('L202', 2000, 'Pokhara'),
+    -> ('L203', 3000, 'Kathmandu'),
+    -> ('L204', 1000, 'Pokhara'),
+    -> ('L205', 3000, 'Biratnagar');
+Query OK, 5 rows affected (0.166 sec)
+Records: 5  Duplicates: 0  Warnings: 0
+
+MariaDB [BankDB]> select*from loan;
++--------+---------+------------+
+| loanno | amount  | branchname |
++--------+---------+------------+
+| L201   | 3000.00 | Pokhara    |
+| L202   | 2000.00 | Pokhara    |
+| L203   | 3000.00 | Kathmandu  |
+| L204   | 1000.00 | Pokhara    |
+| L205   | 3000.00 | Biratnagar |
++--------+---------+------------+
+5 rows in set (0.000 sec)
+
+MariaDB [BankDB]> SELECT cusname FROM depositor
+    -> UNION
+    -> SELECT cusname FROM borrower;
++---------------+
+| cusname       |
++---------------+
+| John Smith    |
+| Emma Johnson  |
+| Michael Brown |
+| Sarah Wilson  |
+| David Lee     |
+| Robert Davis  |
+| Lisa Anderson |
++---------------+
+7 rows in set (0.205 sec)
+
+MariaDB [BankDB]> SELECT cusname FROM depositor
+    -> UNION ALL
+    -> SELECT cusname FROM borrower;
++---------------+
+| cusname       |
++---------------+
+| John Smith    |
+| Emma Johnson  |
+| Michael Brown |
+| Sarah Wilson  |
+| David Lee     |
+| John Smith    |
+| Emma Johnson  |
+| Michael Brown |
+| Robert Davis  |
+| Lisa Anderson |
+| Emma Johnson  |
++---------------+
+11 rows in set (0.001 sec)
+
+MariaDB [BankDB]> SELECT DISTINCT d.cusname
+    -> FROM depositor d
+    -> JOIN borrower b ON d.cusname = b.cusname;
++---------------+
+| cusname       |
++---------------+
+| Emma Johnson  |
+| Michael Brown |
++---------------+
+2 rows in set (0.194 sec)
+
+MariaDB [BankDB]> SELECT d.cusname
+    -> FROM depositor d
+    -> JOIN borrower b ON d.cusname = b.cusname;
++---------------+
+| cusname       |
++---------------+
+| Emma Johnson  |
+| Emma Johnson  |
+| Michael Brown |
++---------------+
+3 rows in set (0.001 sec)
+
+MariaDB [BankDB]> SELECT DISTINCT d.cusname
+    -> FROM depositor d
+    -> WHERE d.cusname NOT IN (SELECT b.cusname FROM borrower b);
++--------------+
+| cusname      |
++--------------+
+| John Smith   |
+| Sarah Wilson |
+| David Lee    |
++--------------+
+3 rows in set (0.124 sec)
+
+MariaDB [BankDB]> SELECT d.cusname
+    -> FROM depositor d
+    -> LEFT JOIN borrower b ON d.cusname = b.cusname
+    -> WHERE b.cusname IS NULL;
++--------------+
+| cusname      |
++--------------+
+| John Smith   |
+| Sarah Wilson |
+| David Lee    |
+| John Smith   |
++--------------+
+4 rows in set (0.000 sec)
+
+MariaDB [BankDB]> SELECT b.cusname
+    -> FROM borrower b
+    -> JOIN loan l ON b.loanno = l.loanno
+    -> WHERE l.branchname = 'Pokhara'
+    -> ORDER BY b.cusname ASC;
++---------------+
+| cusname       |
++---------------+
+| Emma Johnson  |
+| Lisa Anderson |
+| Michael Brown |
++---------------+
+3 rows in set (0.289 sec)
+
+MariaDB [BankDB]> SELECT * FROM loan
+    -> ORDER BY amount DESC, loanno ASC;
++--------+---------+------------+
+| loanno | amount  | branchname |
++--------+---------+------------+
+| L201   | 3000.00 | Pokhara    |
+| L203   | 3000.00 | Kathmandu  |
+| L205   | 3000.00 | Biratnagar |
+| L202   | 2000.00 | Pokhara    |
+| L204   | 1000.00 | Pokhara    |
++--------+---------+------------+
+5 rows in set (0.001 sec)
+
+MariaDB [BankDB]>

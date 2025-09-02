@@ -1,0 +1,309 @@
+Microsoft Windows [Version 10.0.19045.6093]
+(c) Microsoft Corporation. All rights reserved.
+
+C:\Users\HP>mysql -u root
+Welcome to the MariaDB monitor.  Commands end with ; or \g.
+Your MariaDB connection id is 12
+Server version: 10.4.32-MariaDB mariadb.org binary distribution
+
+Copyright (c) 2000, 2018, Oracle, MariaDB Corporation Ab and others.
+
+Type 'help;' or '\h' for help. Type '\c' to clear the current input statement.
+
+MariaDB [(none)]> CREATE DATABASE IF NOT EXISTS collegeDB;
+Query OK, 1 row affected (0.002 sec)
+
+MariaDB [(none)]> USE collegeDB;
+Database changed
+MariaDB [collegeDB]> CREATE TABLE Departments (
+    ->     DeptID INT PRIMARY KEY,
+    ->     DeptName VARCHAR(100)
+    -> );
+Query OK, 0 rows affected (2.027 sec)
+
+MariaDB [collegeDB]> describe departments;
++----------+--------------+------+-----+---------+-------+
+| Field    | Type         | Null | Key | Default | Extra |
++----------+--------------+------+-----+---------+-------+
+| DeptID   | int(11)      | NO   | PRI | NULL    |       |
+| DeptName | varchar(100) | YES  |     | NULL    |       |
++----------+--------------+------+-----+---------+-------+
+2 rows in set (0.360 sec)
+
+MariaDB [collegeDB]> CREATE TABLE Employees (
+    ->     EmpID INT PRIMARY KEY,
+    ->     Name VARCHAR(100) NOT NULL,
+    ->     DeptID INT,
+    ->     FOREIGN KEY (DeptID) REFERENCES Departments(DeptID)
+    -> );
+Query OK, 0 rows affected (0.684 sec)
+
+MariaDB [collegeDB]> describe employees;
++--------+--------------+------+-----+---------+-------+
+| Field  | Type         | Null | Key | Default | Extra |
++--------+--------------+------+-----+---------+-------+
+| EmpID  | int(11)      | NO   | PRI | NULL    |       |
+| Name   | varchar(100) | NO   |     | NULL    |       |
+| DeptID | int(11)      | YES  | MUL | NULL    |       |
++--------+--------------+------+-----+---------+-------+
+3 rows in set (0.228 sec)
+
+MariaDB [collegeDB]> INSERT INTO Departments VALUES
+    -> (1, 'HR'),
+    -> (2, 'IT'),
+    -> (3, 'Finance');
+Query OK, 3 rows affected (0.110 sec)
+Records: 3  Duplicates: 0  Warnings: 0
+
+MariaDB [collegeDB]> select*from departments;
++--------+----------+
+| DeptID | DeptName |
++--------+----------+
+|      1 | HR       |
+|      2 | IT       |
+|      3 | Finance  |
++--------+----------+
+3 rows in set (0.000 sec)
+
+MariaDB [collegeDB]> INSERT INTO Employees VALUES
+    -> (101, 'Alice', 1),
+    -> (102, 'Bob', 2);
+Query OK, 2 rows affected (0.194 sec)
+Records: 2  Duplicates: 0  Warnings: 0
+
+MariaDB [collegeDB]> select*from employees;
++-------+-------+--------+
+| EmpID | Name  | DeptID |
++-------+-------+--------+
+|   101 | Alice |      1 |
+|   102 | Bob   |      2 |
++-------+-------+--------+
+2 rows in set (0.000 sec)
+
+MariaDB [collegeDB]> SELECT DISTINCT DeptID FROM Employees;
++--------+
+| DeptID |
++--------+
+|      1 |
+|      2 |
++--------+
+2 rows in set (0.115 sec)
+
+MariaDB [collegeDB]> SELECT DISTINCT DeptName FROM Departments;
++----------+
+| DeptName |
++----------+
+| HR       |
+| IT       |
+| Finance  |
++----------+
+3 rows in set (0.128 sec)
+
+MariaDB [collegeDB]> SHOW CREATE TABLE Employees;
++-----------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| Table     | Create Table                                                                                                                                                                                                                                                                                                                              |
++-----------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| Employees | CREATE TABLE `employees` (
+  `EmpID` int(11) NOT NULL,
+  `Name` varchar(100) NOT NULL,
+  `DeptID` int(11) DEFAULT NULL,
+  PRIMARY KEY (`EmpID`),
+  KEY `DeptID` (`DeptID`),
+  CONSTRAINT `employees_ibfk_1` FOREIGN KEY (`DeptID`) REFERENCES `departments` (`DeptID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci |
++-----------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+1 row in set (0.095 sec)
+
+MariaDB [collegeDB]> ALTER TABLE Employees DROP FOREIGN KEY employees_ibfk_1;
+Query OK, 0 rows affected (0.234 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+MariaDB [collegeDB]> selsct*from employees;
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'selsct*from employees' at line 1
+MariaDB [collegeDB]> select*from employees;
++-------+-------+--------+
+| EmpID | Name  | DeptID |
++-------+-------+--------+
+|   101 | Alice |      1 |
+|   102 | Bob   |      2 |
++-------+-------+--------+
+2 rows in set (0.006 sec)
+
+MariaDB [collegeDB]> ALTER TABLE Employees
+    -> ADD CONSTRAINT fk_dept
+    -> FOREIGN KEY (DeptID) REFERENCES Departments(DeptID)
+    -> ON DELETE CASCADE
+    -> ON UPDATE CASCADE;
+Query OK, 2 rows affected (1.832 sec)
+Records: 2  Duplicates: 0  Warnings: 0
+
+MariaDB [collegeDB]> select*from employees;
++-------+-------+--------+
+| EmpID | Name  | DeptID |
++-------+-------+--------+
+|   101 | Alice |      1 |
+|   102 | Bob   |      2 |
++-------+-------+--------+
+2 rows in set (0.007 sec)
+
+MariaDB [collegeDB]> SELECT * FROM Departments;
++--------+----------+
+| DeptID | DeptName |
++--------+----------+
+|      1 | HR       |
+|      2 | IT       |
+|      3 | Finance  |
++--------+----------+
+3 rows in set (0.001 sec)
+
+MariaDB [collegeDB]> SELECT * FROM Employees;
++-------+-------+--------+
+| EmpID | Name  | DeptID |
++-------+-------+--------+
+|   101 | Alice |      1 |
+|   102 | Bob   |      2 |
++-------+-------+--------+
+2 rows in set (0.001 sec)
+
+MariaDB [collegeDB]> DELETE FROM Departments WHERE DeptID = 1;
+Query OK, 1 row affected (0.190 sec)
+
+MariaDB [collegeDB]> SELECT * FROM Departments;
++--------+----------+
+| DeptID | DeptName |
++--------+----------+
+|      2 | IT       |
+|      3 | Finance  |
++--------+----------+
+2 rows in set (0.000 sec)
+
+MariaDB [collegeDB]> SELECT * FROM Employees;
++-------+------+--------+
+| EmpID | Name | DeptID |
++-------+------+--------+
+|   102 | Bob  |      2 |
++-------+------+--------+
+1 row in set (0.000 sec)
+
+MariaDB [collegeDB]> UPDATE Departments SET DeptID = 4 WHERE DeptID = 2;
+Query OK, 1 row affected (0.152 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+MariaDB [collegeDB]> SELECT * FROM Departments;
++--------+----------+
+| DeptID | DeptName |
++--------+----------+
+|      3 | Finance  |
+|      4 | IT       |
++--------+----------+
+2 rows in set (0.001 sec)
+
+MariaDB [collegeDB]> SELECT * FROM Employees;
++-------+------+--------+
+| EmpID | Name | DeptID |
++-------+------+--------+
+|   102 | Bob  |      4 |
++-------+------+--------+
+1 row in set (0.001 sec)
+
+MariaDB [collegeDB]> CREATE TABLE Projects (
+    ->     ProjectID INT PRIMARY KEY,
+    ->     DeptID INT,
+    ->     FOREIGN KEY (DeptID) REFERENCES Departments(DeptID)
+    -> );
+Query OK, 0 rows affected (0.585 sec)
+
+MariaDB [collegeDB]> describe projects;
++-----------+---------+------+-----+---------+-------+
+| Field     | Type    | Null | Key | Default | Extra |
++-----------+---------+------+-----+---------+-------+
+| ProjectID | int(11) | NO   | PRI | NULL    |       |
+| DeptID    | int(11) | YES  | MUL | NULL    |       |
++-----------+---------+------+-----+---------+-------+
+2 rows in set (0.244 sec)
+
+MariaDB [collegeDB]> INSERT INTO Projects VALUES
+    -> (1, 4), -- IT department (now DeptID 4)
+    -> (2, 3); -- Finance department
+Query OK, 2 rows affected (0.148 sec)
+Records: 2  Duplicates: 0  Warnings: 0
+
+MariaDB [collegeDB]> select*From projects;
++-----------+--------+
+| ProjectID | DeptID |
++-----------+--------+
+|         2 |      3 |
+|         1 |      4 |
++-----------+--------+
+2 rows in set (0.001 sec)
+
+MariaDB [collegeDB]> CREATE TABLE Assignments (
+    ->     EmpID INT,
+    ->     ProjectID INT,
+    ->     HoursWorked INT,
+    ->     PRIMARY KEY (EmpID, ProjectID),
+    ->     FOREIGN KEY (EmpID) REFERENCES Employees(EmpID),
+    ->     FOREIGN KEY (ProjectID) REFERENCES Projects(ProjectID)
+    -> );
+Query OK, 0 rows affected (0.745 sec)
+
+MariaDB [collegeDB]> describe assignments;
++-------------+---------+------+-----+---------+-------+
+| Field       | Type    | Null | Key | Default | Extra |
++-------------+---------+------+-----+---------+-------+
+| EmpID       | int(11) | NO   | PRI | NULL    |       |
+| ProjectID   | int(11) | NO   | PRI | NULL    |       |
+| HoursWorked | int(11) | YES  |     | NULL    |       |
++-------------+---------+------+-----+---------+-------+
+3 rows in set (0.112 sec)
+
+MariaDB [collegeDB]> INSERT INTO Assignments VALUES (102, 1, 10);
+Query OK, 1 row affected (0.082 sec)
+
+MariaDB [collegeDB]> select*from  Assignments;
++-------+-----------+-------------+
+| EmpID | ProjectID | HoursWorked |
++-------+-----------+-------------+
+|   102 |         1 |          10 |
++-------+-----------+-------------+
+1 row in set (0.000 sec)
+
+MariaDB [collegeDB]> SELECT * FROM Departments;
++--------+----------+
+| DeptID | DeptName |
++--------+----------+
+|      3 | Finance  |
+|      4 | IT       |
++--------+----------+
+2 rows in set (0.000 sec)
+
+MariaDB [collegeDB]> SELECT * FROM Employees;
++-------+------+--------+
+| EmpID | Name | DeptID |
++-------+------+--------+
+|   102 | Bob  |      4 |
++-------+------+--------+
+1 row in set (0.000 sec)
+
+MariaDB [collegeDB]> SELECT * FROM Projects;
++-----------+--------+
+| ProjectID | DeptID |
++-----------+--------+
+|         2 |      3 |
+|         1 |      4 |
++-----------+--------+
+2 rows in set (0.000 sec)
+
+MariaDB [collegeDB]> SELECT * FROM Assignments;
++-------+-----------+-------------+
+| EmpID | ProjectID | HoursWorked |
++-------+-----------+-------------+
+|   102 |         1 |          10 |
++-------+-----------+-------------+
+1 row in set (0.001 sec)
+
+MariaDB [collegeDB]>
+
+
+
+

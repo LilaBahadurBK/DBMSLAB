@@ -1,0 +1,115 @@
+Microsoft Windows [Version 10.0.19045.6093]
+(c) Microsoft Corporation. All rights reserved.
+
+C:\Users\HP>mysql -u root
+Welcome to the MariaDB monitor.  Commands end with ; or \g.
+Your MariaDB connection id is 8
+Server version: 10.4.32-MariaDB mariadb.org binary distribution
+
+Copyright (c) 2000, 2018, Oracle, MariaDB Corporation Ab and others.
+
+Type 'help;' or '\h' for help. Type '\c' to clear the current input statement.
+
+MariaDB [(none)]> CREATE DATABASE CompanyDB;
+
+MariaDB [(none)]> USE CompanyDB;
+Database changed
+MariaDB [CompanyDB]> show databases;
++--------------------+
+| Database           |
++--------------------+
+| aaryan             |
+| companydb          |
+| information_schema |
+| lab5               |
+| lab7               |
+| lab8               |
+| mysql              |
+| performance_schema |
+| phpmyadmin         |
+| test               |
++--------------------+
+10 rows in set (0.259 sec)
+
+MariaDB [CompanyDB]> CREATE TABLE Employees (
+    ->     emp_id INT PRIMARY KEY,
+    ->     emp_name VARCHAR(50),
+    ->     salary DECIMAL(10,2)
+    -> );
+
+MariaDB [CompanyDB]> describe employees;
++----------+---------------+------+-----+---------+-------+
+| Field    | Type          | Null | Key | Default | Extra |
++----------+---------------+------+-----+---------+-------+
+| emp_id   | int(11)       | NO   | PRI | NULL    |       |
+| emp_name | varchar(50)   | YES  |     | NULL    |       |
+| salary   | decimal(10,2) | YES  |     | NULL    |       |
++----------+---------------+------+-----+---------+-------+
+3 rows in set (0.201 sec)
+
+MariaDB [CompanyDB]> INSERT INTO Employees VALUES
+    -> (1, 'John Smith', 50000),
+    -> (2, 'Ava Brown', 60000),
+    -> (3, 'Liam Johnson', 55000);
+
+MariaDB [CompanyDB]> select*from Employees;
++--------+--------------+----------+
+| emp_id | emp_name     | salary   |
++--------+--------------+----------+
+|      1 | John Smith   | 52000.00 |
+|      2 | Ava Brown    | 60000.00 |
+|      3 | Liam Johnson | 55000.00 |
++--------+--------------+----------+
+3 rows in set (0.046 sec)
+
+
+MariaDB [CompanyDB]> DROP USER IF EXISTS 'manager1'@'localhost';
+Query OK, 0 rows affected (0.506 sec)
+
+MariaDB [CompanyDB]> CREATE USER 'manager1'@'localhost' IDENTIFIED BY 'Manager@123';
+Query OK, 0 rows affected (0.141 sec)
+
+MariaDB [CompanyDB]> DROP USER IF EXISTS 'staff1'@'localhost';
+Query OK, 0 rows affected (0.124 sec)
+
+MariaDB [CompanyDB]> CREATE USER 'staff1'@'localhost' IDENTIFIED BY 'Staff@123';
+Query OK, 0 rows affected (0.113 sec)
+
+MariaDB [CompanyDB]> GRANT SELECT, UPDATE ON CompanyDB.Employees TO 'manager1'@'localhost';
+Query OK, 0 rows affected (0.125 sec)
+
+MariaDB [CompanyDB]> GRANT SELECT ON CompanyDB.Employees TO 'staff1'@'localhost';
+Query OK, 0 rows affected (0.121 sec)
+
+MariaDB [CompanyDB]> SHOW GRANTS FOR 'manager1'@'localhost';
++-----------------------------------------------------------------------------------------------------------------+
+| Grants for manager1@localhost                                                                                   |
++-----------------------------------------------------------------------------------------------------------------+
+| GRANT USAGE ON *.* TO `manager1`@`localhost` IDENTIFIED BY PASSWORD '*AF5F2434A1869B6197E49152E1DD2CFE5DFA1415' |
+| GRANT SELECT, UPDATE ON `companydb`.`employees` TO `manager1`@`localhost`                                       |
++-----------------------------------------------------------------------------------------------------------------+
+2 rows in set (0.000 sec)
+
+MariaDB [CompanyDB]> SHOW GRANTS FOR 'staff1'@'localhost';
++---------------------------------------------------------------------------------------------------------------+
+| Grants for staff1@localhost                                                                                   |
++---------------------------------------------------------------------------------------------------------------+
+| GRANT USAGE ON *.* TO `staff1`@`localhost` IDENTIFIED BY PASSWORD '*2206BC87090355B5AF4C61CDDCB64CEAA993280A' |
+| GRANT SELECT ON `companydb`.`employees` TO `staff1`@`localhost`                                               |
++---------------------------------------------------------------------------------------------------------------+
+2 rows in set (0.000 sec)
+
+MariaDB [CompanyDB]> REVOKE UPDATE ON CompanyDB.Employees FROM 'manager1'@'localhost';
+Query OK, 0 rows affected (0.082 sec)
+
+MariaDB [CompanyDB]> SHOW GRANTS FOR 'manager1'@'localhost';
++-----------------------------------------------------------------------------------------------------------------+
+| Grants for manager1@localhost                                                                                   |
++-----------------------------------------------------------------------------------------------------------------+
+| GRANT USAGE ON *.* TO `manager1`@`localhost` IDENTIFIED BY PASSWORD '*AF5F2434A1869B6197E49152E1DD2CFE5DFA1415' |
+| GRANT SELECT ON `companydb`.`employees` TO `manager1`@`localhost`                                               |
++-----------------------------------------------------------------------------------------------------------------+
+2 rows in set (0.000 sec)
+
+MariaDB [CompanyDB]>
+

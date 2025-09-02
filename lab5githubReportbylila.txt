@@ -1,0 +1,541 @@
+Microsoft Windows [Version 10.0.19045.6093]
+(c) Microsoft Corporation. All rights reserved.
+
+C:\Users\HP>mysql -u root
+Welcome to the MariaDB monitor.  Commands end with ; or \g.
+Your MariaDB connection id is 10
+Server version: 10.4.32-MariaDB mariadb.org binary distribution
+
+Copyright (c) 2000, 2018, Oracle, MariaDB Corporation Ab and others.
+
+Type 'help;' or '\h' for help. Type '\c' to clear the current input statement.
+
+MariaDB [(none)]> CREATE DATABASE IF NOT EXISTS Lab5DB;
+Query OK, 1 row affected (0.101 sec)
+
+MariaDB [(none)]> USE Lab5DB;
+Database changed
+MariaDB [Lab5DB]> CREATE TABLE customers (
+    ->     ID INT PRIMARY KEY,
+    ->     NAME VARCHAR(50),
+    ->     AGE INT,
+    ->     ADDRESS VARCHAR(100),
+    ->     SALARY DECIMAL(10,2)
+    -> );
+Query OK, 0 rows affected (0.860 sec)
+
+
+MariaDB [Lab5DB]> describe customers;
++---------+---------------+------+-----+---------+-------+
+| Field   | Type          | Null | Key | Default | Extra |
++---------+---------------+------+-----+---------+-------+
+| ID      | int(11)       | NO   | PRI | NULL    |       |
+| NAME    | varchar(50)   | YES  |     | NULL    |       |
+| AGE     | int(11)       | YES  |     | NULL    |       |
+| ADDRESS | varchar(100)  | YES  |     | NULL    |       |
+| SALARY  | decimal(10,2) | YES  |     | NULL    |       |
++---------+---------------+------+-----+---------+-------+
+5 rows in set (1.476 sec)
+
+MariaDB [Lab5DB]> INSERT INTO customers VALUES
+    -> (1, 'Ramesh', 32, 'Ahmedabad', 2000.00),
+    -> (2, 'Khilan', 25, 'Delhi', 1500.00),
+    -> (3, 'kaushik', 23, 'Kota', 2000.00),
+    -> (4, 'Chaitali', 25, 'Mumbai', 6500.00),
+    -> (5, 'Hardik', 27, 'Bhopal', 8500.00),
+    -> (6, 'Komal', 22, 'MP', 4500.00),
+    -> (7, 'Muffy', 24, 'Indore', 10000.00);
+Query OK, 7 rows affected (0.139 sec)
+Records: 7  Duplicates: 0  Warnings: 0
+
+MariaDB [Lab5DB]> select*from customers;
++----+----------+------+-----------+----------+
+| ID | NAME     | AGE  | ADDRESS   | SALARY   |
++----+----------+------+-----------+----------+
+|  1 | Ramesh   |   32 | Ahmedabad |  2000.00 |
+|  2 | Khilan   |   25 | Delhi     |  1500.00 |
+|  3 | kaushik  |   23 | Kota      |  2000.00 |
+|  4 | Chaitali |   25 | Mumbai    |  6500.00 |
+|  5 | Hardik   |   27 | Bhopal    |  8500.00 |
+|  6 | Komal    |   22 | MP        |  4500.00 |
+|  7 | Muffy    |   24 | Indore    | 10000.00 |
++----+----------+------+-----------+----------+
+7 rows in set (0.071 sec)
+
+MariaDB [Lab5DB]> CREATE VIEW customers_view AS
+    -> SELECT name, age
+    -> FROM customers;
+Query OK, 0 rows affected (0.223 sec)
+
+MariaDB [Lab5DB]> SELECT * FROM customers_view;
++----------+------+
+| name     | age  |
++----------+------+
+| Ramesh   |   32 |
+| Khilan   |   25 |
+| kaushik  |   23 |
+| Chaitali |   25 |
+| Hardik   |   27 |
+| Komal    |   22 |
+| Muffy    |   24 |
++----------+------+
+7 rows in set (0.281 sec)
+
+MariaDB [Lab5DB]> SELECT name FROM customers_view WHERE age = 25;
++----------+
+| name     |
++----------+
+| Khilan   |
+| Chaitali |
++----------+
+2 rows in set (1.554 sec)
+
+MariaDB [Lab5DB]> DROP VIEW customers_view;
+Query OK, 0 rows affected (0.001 sec)
+
+MariaDB [Lab5DB]> SELECT COUNT(*) FROM customers WHERE age = 26;
++----------+
+| COUNT(*) |
++----------+
+|        0 |
++----------+
+1 row in set (0.148 sec)
+
+MariaDB [Lab5DB]> SELECT COUNT(*) FROM customers;
++----------+
+| COUNT(*) |
++----------+
+|        7 |
++----------+
+1 row in set (0.001 sec)
+
+MariaDB [Lab5DB]> SELECT MIN(age) FROM customers;
++----------+
+| MIN(age) |
++----------+
+|       22 |
++----------+
+1 row in set (0.078 sec)
+
+MariaDB [Lab5DB]> SELECT MAX(age) FROM customers;
++----------+
+| MAX(age) |
++----------+
+|       32 |
++----------+
+1 row in set (0.026 sec)
+
+MariaDB [Lab5DB]> SELECT AVG(salary) FROM customers;
++-------------+
+| AVG(salary) |
++-------------+
+| 5000.000000 |
++-------------+
+1 row in set (0.001 sec)
+
+MariaDB [Lab5DB]> SELECT SUM(Salary) FROM customers;
++-------------+
+| SUM(Salary) |
++-------------+
+|    35000.00 |
++-------------+
+1 row in set (0.001 sec)
+
+MariaDB [Lab5DB]> UPDATE customers SET
+    -> NAME = 'Ramesh'
+    -> WHERE ID = 2;
+Query OK, 1 row affected (0.184 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+MariaDB [Lab5DB]> UPDATE customers SET
+    -> NAME = 'kaushik'
+    -> WHERE ID = 4;
+Query OK, 1 row affected (0.182 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+MariaDB [Lab5DB]> select*from customers;
++----+---------+------+-----------+----------+
+| ID | NAME    | AGE  | ADDRESS   | SALARY   |
++----+---------+------+-----------+----------+
+|  1 | Ramesh  |   32 | Ahmedabad |  2000.00 |
+|  2 | Ramesh  |   25 | Delhi     |  1500.00 |
+|  3 | kaushik |   23 | Kota      |  2000.00 |
+|  4 | kaushik |   25 | Mumbai    |  6500.00 |
+|  5 | Hardik  |   27 | Bhopal    |  8500.00 |
+|  6 | Komal   |   22 | MP        |  4500.00 |
+|  7 | Muffy   |   24 | Indore    | 10000.00 |
++----+---------+------+-----------+----------+
+7 rows in set (0.000 sec)
+
+MariaDB [Lab5DB]> SELECT name, SUM(salary)
+    -> FROM customers
+    -> GROUP BY name;
++---------+-------------+
+| name    | SUM(salary) |
++---------+-------------+
+| Hardik  |     8500.00 |
+| kaushik |     8500.00 |
+| Komal   |     4500.00 |
+| Muffy   |    10000.00 |
+| Ramesh  |     3500.00 |
++---------+-------------+
+5 rows in set (0.178 sec)
+
+MariaDB [Lab5DB]> SELECT *
+    -> FROM customers
+    -> ORDER BY name DESC, age ASC;
++----+---------+------+-----------+----------+
+| ID | NAME    | AGE  | ADDRESS   | SALARY   |
++----+---------+------+-----------+----------+
+|  2 | Ramesh  |   25 | Delhi     |  1500.00 |
+|  1 | Ramesh  |   32 | Ahmedabad |  2000.00 |
+|  7 | Muffy   |   24 | Indore    | 10000.00 |
+|  6 | Komal   |   22 | MP        |  4500.00 |
+|  3 | kaushik |   23 | Kota      |  2000.00 |
+|  4 | kaushik |   25 | Mumbai    |  6500.00 |
+|  5 | Hardik  |   27 | Bhopal    |  8500.00 |
++----+---------+------+-----------+----------+
+7 rows in set (0.001 sec)
+
+MariaDB [Lab5DB]> SELECT *
+    -> FROM customers
+    -> WHERE address IN ('Kota', 'Mumbai', 'Indore');
++----+---------+------+---------+----------+
+| ID | NAME    | AGE  | ADDRESS | SALARY   |
++----+---------+------+---------+----------+
+|  3 | kaushik |   23 | Kota    |  2000.00 |
+|  4 | kaushik |   25 | Mumbai  |  6500.00 |
+|  7 | Muffy   |   24 | Indore  | 10000.00 |
++----+---------+------+---------+----------+
+3 rows in set (0.003 sec)
+
+MariaDB [Lab5DB]> SELECT *
+    -> FROM customers
+    -> WHERE id IN (
+    ->     SELECT id
+    ->     FROM customers
+    ->     WHERE salary > 4500
+    -> );
++----+---------+------+---------+----------+
+| ID | NAME    | AGE  | ADDRESS | SALARY   |
++----+---------+------+---------+----------+
+|  4 | kaushik |   25 | Mumbai  |  6500.00 |
+|  5 | Hardik  |   27 | Bhopal  |  8500.00 |
+|  7 | Muffy   |   24 | Indore  | 10000.00 |
++----+---------+------+---------+----------+
+3 rows in set (0.130 sec)
+
+MariaDB [Lab5DB]> UPDATE customers
+    -> SET salary = salary * 0.25
+    -> WHERE age IN (
+    ->     SELECT age
+    ->     FROM customers
+    ->     WHERE age > 27
+    -> );
+Query OK, 1 row affected (0.313 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+MariaDB [Lab5DB]> select*from customers;
++----+---------+------+-----------+----------+
+| ID | NAME    | AGE  | ADDRESS   | SALARY   |
++----+---------+------+-----------+----------+
+|  1 | Ramesh  |   32 | Ahmedabad |   500.00 |
+|  2 | Ramesh  |   25 | Delhi     |  1500.00 |
+|  3 | kaushik |   23 | Kota      |  2000.00 |
+|  4 | kaushik |   25 | Mumbai    |  6500.00 |
+|  5 | Hardik  |   27 | Bhopal    |  8500.00 |
+|  6 | Komal   |   22 | MP        |  4500.00 |
+|  7 | Muffy   |   24 | Indore    | 10000.00 |
++----+---------+------+-----------+----------+
+7 rows in set (0.001 sec)
+
+MariaDB [Lab5DB]> CREATE TABLE tblCustomer (
+    ->     CustID INT PRIMARY KEY,
+    ->     Name VARCHAR(50),
+    ->     Address VARCHAR(100),
+    ->     ContactNo VARCHAR(15)
+    -> );
+Query OK, 0 rows affected (0.562 sec)
+
+MariaDB [Lab5DB]> describe tblcustomer;
++-----------+--------------+------+-----+---------+-------+
+| Field     | Type         | Null | Key | Default | Extra |
++-----------+--------------+------+-----+---------+-------+
+| CustID    | int(11)      | NO   | PRI | NULL    |       |
+| Name      | varchar(50)  | YES  |     | NULL    |       |
+| Address   | varchar(100) | YES  |     | NULL    |       |
+| ContactNo | varchar(15)  | YES  |     | NULL    |       |
++-----------+--------------+------+-----+---------+-------+
+4 rows in set (0.230 sec)
+
+MariaDB [Lab5DB]> INSERT INTO tblCustomer VALUES
+    -> (1, 'Sam', 'New Delhi', '9555555555'),
+    -> (2, 'Rahul', 'Gurgaon', '9666666666'),
+    -> (3, 'Hans', 'Noida', '9444444444'),
+    -> (4, 'Jeetu', 'Delhi', '9333333333'),
+    -> (5, 'Ankit', 'Noida', '9222222222');
+Query OK, 5 rows affected (0.182 sec)
+Records: 5  Duplicates: 0  Warnings: 0
+
+MariaDB [Lab5DB]> select*from tblcustomer;
++--------+-------+-----------+------------+
+| CustID | Name  | Address   | ContactNo  |
++--------+-------+-----------+------------+
+|      1 | Sam   | New Delhi | 9555555555 |
+|      2 | Rahul | Gurgaon   | 9666666666 |
+|      3 | Hans  | Noida     | 9444444444 |
+|      4 | Jeetu | Delhi     | 9333333333 |
+|      5 | Ankit | Noida     | 9222222222 |
++--------+-------+-----------+------------+
+5 rows in set (0.001 sec)
+
+MariaDB [Lab5DB]> CREATE TABLE tblProduct (
+    ->     ProductID INT PRIMARY KEY,
+    ->     Name VARCHAR(100),
+    ->     UnitPrice DECIMAL(10,2),
+    ->     CatID INT,
+    ->     EntryDate DATETIME,
+    ->     ExpiryDate DATETIME
+    -> );
+Query OK, 0 rows affected (0.419 sec)
+
+MariaDB [Lab5DB]> describe  tblProduct;
++------------+---------------+------+-----+---------+-------+
+| Field      | Type          | Null | Key | Default | Extra |
++------------+---------------+------+-----+---------+-------+
+| ProductID  | int(11)       | NO   | PRI | NULL    |       |
+| Name       | varchar(100)  | YES  |     | NULL    |       |
+| UnitPrice  | decimal(10,2) | YES  |     | NULL    |       |
+| CatID      | int(11)       | YES  |     | NULL    |       |
+| EntryDate  | datetime      | YES  |     | NULL    |       |
+| ExpiryDate | datetime      | YES  |     | NULL    |       |
++------------+---------------+------+-----+---------+-------+
+6 rows in set (0.130 sec)
+
+MariaDB [Lab5DB]> INSERT INTO tblProduct VALUES
+    -> (1, 'Dell Computer', 25000, 1, '2012-10-16 23:05:05', '2012-10-16 23:05:05'),
+    -> (2, 'HCL Computer', 20000, 1, '2012-10-16 23:05:46', '2012-10-16 23:05:46'),
+    -> (3, 'Apple Mobile', 40000, 3, '2012-10-16 23:06:11', '2012-10-16 23:06:11'),
+    -> (4, 'Samsung Mobile', 25000, 3, '2012-10-16 23:06:28', '2012-10-16 23:06:28'),
+    -> (5, 'Sony Laptop', 35000, 2, '2012-10-16 23:06:52', '2012-10-16 23:06:52'),
+    -> (6, 'Dell Laptop', 36000, 2, '2012-10-16 23:07:07', '2012-10-16 23:07:07'),
+    -> (7, 'HP Printer', 12000, 4, '2012-10-16 23:07:35', '2012-10-16 23:07:35'),
+    -> (8, 'Canon Printer', 10000, 4, '2012-10-16 23:07:54', '2012-10-16 23:07:54');
+Query OK, 8 rows affected (0.131 sec)
+Records: 8  Duplicates: 0  Warnings: 0
+
+MariaDB [Lab5DB]> select*from tblProduct;
++-----------+----------------+-----------+-------+---------------------+---------------------+
+| ProductID | Name           | UnitPrice | CatID | EntryDate           | ExpiryDate          |
++-----------+----------------+-----------+-------+---------------------+---------------------+
+|         1 | Dell Computer  |  25000.00 |     1 | 2012-10-16 23:05:05 | 2012-10-16 23:05:05 |
+|         2 | HCL Computer   |  20000.00 |     1 | 2012-10-16 23:05:46 | 2012-10-16 23:05:46 |
+|         3 | Apple Mobile   |  40000.00 |     3 | 2012-10-16 23:06:11 | 2012-10-16 23:06:11 |
+|         4 | Samsung Mobile |  25000.00 |     3 | 2012-10-16 23:06:28 | 2012-10-16 23:06:28 |
+|         5 | Sony Laptop    |  35000.00 |     2 | 2012-10-16 23:06:52 | 2012-10-16 23:06:52 |
+|         6 | Dell Laptop    |  36000.00 |     2 | 2012-10-16 23:07:07 | 2012-10-16 23:07:07 |
+|         7 | HP Printer     |  12000.00 |     4 | 2012-10-16 23:07:35 | 2012-10-16 23:07:35 |
+|         8 | Canon Printer  |  10000.00 |     4 | 2012-10-16 23:07:54 | 2012-10-16 23:07:54 |
++-----------+----------------+-----------+-------+---------------------+---------------------+
+8 rows in set (0.001 sec)
+
+MariaDB [Lab5DB]> CREATE TABLE tblOrder (
+    ->     OrderID INT PRIMARY KEY,
+    ->     ProductID INT,
+    ->     Quantity INT,
+    ->     Price DECIMAL(10,2),
+    ->     CustomerID INT,
+    ->     ContactNo VARCHAR(15)
+    -> );
+Query OK, 0 rows affected (0.295 sec)
+
+MariaDB [Lab5DB]> describe  tblOrder;
++------------+---------------+------+-----+---------+-------+
+| Field      | Type          | Null | Key | Default | Extra |
++------------+---------------+------+-----+---------+-------+
+| OrderID    | int(11)       | NO   | PRI | NULL    |       |
+| ProductID  | int(11)       | YES  |     | NULL    |       |
+| Quantity   | int(11)       | YES  |     | NULL    |       |
+| Price      | decimal(10,2) | YES  |     | NULL    |       |
+| CustomerID | int(11)       | YES  |     | NULL    |       |
+| ContactNo  | varchar(15)   | YES  |     | NULL    |       |
++------------+---------------+------+-----+---------+-------+
+6 rows in set (0.079 sec)
+
+MariaDB [Lab5DB]> INSERT INTO tblOrder VALUES
+    -> (1, 1, 6, 150000, 1, '9555555555'),
+    -> (2, 2, 4, 80000, 2, NULL),
+    -> (3, 2, 2, 40000, 3, '9444444444'),
+    -> (4, 3, 5, 200000, 4, '9333333333'),
+    -> (5, 5, 1, 35000, 5, '9666666666');
+Query OK, 5 rows affected (0.071 sec)
+Records: 5  Duplicates: 0  Warnings: 0
+
+MariaDB [Lab5DB]> select*from  tblOrder;
++---------+-----------+----------+-----------+------------+------------+
+| OrderID | ProductID | Quantity | Price     | CustomerID | ContactNo  |
++---------+-----------+----------+-----------+------------+------------+
+|       1 |         1 |        6 | 150000.00 |          1 | 9555555555 |
+|       2 |         2 |        4 |  80000.00 |          2 | NULL       |
+|       3 |         2 |        2 |  40000.00 |          3 | 9444444444 |
+|       4 |         3 |        5 | 200000.00 |          4 | 9333333333 |
+|       5 |         5 |        1 |  35000.00 |          5 | 9666666666 |
++---------+-----------+----------+-----------+------------+------------+
+5 rows in set (0.000 sec)
+
+MariaDB [Lab5DB]> SELECT t1.OrderID, t0.ProductID, t0.Name, t0.UnitPrice, t1.Quantity, t1.Price
+    -> FROM tblProduct AS t0
+    -> INNER JOIN tblOrder AS t1 ON t0.ProductID = t1.ProductID
+    -> ORDER BY t1.OrderID;
++---------+-----------+---------------+-----------+----------+-----------+
+| OrderID | ProductID | Name          | UnitPrice | Quantity | Price     |
++---------+-----------+---------------+-----------+----------+-----------+
+|       1 |         1 | Dell Computer |  25000.00 |        6 | 150000.00 |
+|       2 |         2 | HCL Computer  |  20000.00 |        4 |  80000.00 |
+|       3 |         2 | HCL Computer  |  20000.00 |        2 |  40000.00 |
+|       4 |         3 | Apple Mobile  |  40000.00 |        5 | 200000.00 |
+|       5 |         5 | Sony Laptop   |  35000.00 |        1 |  35000.00 |
++---------+-----------+---------------+-----------+----------+-----------+
+5 rows in set (0.001 sec)
+
+MariaDB [Lab5DB]> SELECT t1.OrderID AS OrderID, t0.ProductID, t0.Name, t0.UnitPrice, t1.Quantity AS Quantity, t1.Price AS Price
+    -> FROM tblProduct AS t0
+    -> LEFT OUTER JOIN tblOrder AS t1 ON t0.ProductID = t1.ProductID
+    -> ORDER BY t0.ProductID;
++---------+-----------+----------------+-----------+----------+-----------+
+| OrderID | ProductID | Name           | UnitPrice | Quantity | Price     |
++---------+-----------+----------------+-----------+----------+-----------+
+|       1 |         1 | Dell Computer  |  25000.00 |        6 | 150000.00 |
+|       2 |         2 | HCL Computer   |  20000.00 |        4 |  80000.00 |
+|       3 |         2 | HCL Computer   |  20000.00 |        2 |  40000.00 |
+|       4 |         3 | Apple Mobile   |  40000.00 |        5 | 200000.00 |
+|    NULL |         4 | Samsung Mobile |  25000.00 |     NULL |      NULL |
+|       5 |         5 | Sony Laptop    |  35000.00 |        1 |  35000.00 |
+|    NULL |         6 | Dell Laptop    |  36000.00 |     NULL |      NULL |
+|    NULL |         7 | HP Printer     |  12000.00 |     NULL |      NULL |
+|    NULL |         8 | Canon Printer  |  10000.00 |     NULL |      NULL |
++---------+-----------+----------------+-----------+----------+-----------+
+9 rows in set (0.084 sec)
+
+MariaDB [Lab5DB]> SELECT t1.OrderID AS OrderID, t0.ProductID, t0.Name, t0.UnitPrice, t1.Quantity AS Quantity, t1.Price AS Price
+    -> FROM tblProduct AS t0
+    -> RIGHT OUTER JOIN tblOrder AS t1 ON t0.ProductID = t1.ProductID
+    -> ORDER BY t0.ProductID;
++---------+-----------+---------------+-----------+----------+-----------+
+| OrderID | ProductID | Name          | UnitPrice | Quantity | Price     |
++---------+-----------+---------------+-----------+----------+-----------+
+|       1 |         1 | Dell Computer |  25000.00 |        6 | 150000.00 |
+|       3 |         2 | HCL Computer  |  20000.00 |        2 |  40000.00 |
+|       2 |         2 | HCL Computer  |  20000.00 |        4 |  80000.00 |
+|       4 |         3 | Apple Mobile  |  40000.00 |        5 | 200000.00 |
+|       5 |         5 | Sony Laptop   |  35000.00 |        1 |  35000.00 |
++---------+-----------+---------------+-----------+----------+-----------+
+5 rows in set (0.001 sec)
+
+MariaDB [Lab5DB]> SELECT t1.OrderID AS OrderID, t0.ProductID, t0.Name, t0.UnitPrice, t1.Quantity AS Quantity, t1.Price AS Price
+    -> FROM tblProduct AS t0
+    -> LEFT OUTER JOIN tblOrder AS t1 ON t0.ProductID = t1.ProductID
+    -> UNION
+    -> SELECT t1.OrderID AS OrderID, t0.ProductID, t0.Name, t0.UnitPrice, t1.Quantity AS Quantity, t1.Price AS Price
+    -> FROM tblProduct AS t0
+    -> RIGHT OUTER JOIN tblOrder AS t1 ON t0.ProductID = t1.ProductID
+    -> ORDER BY ProductID;
++---------+-----------+----------------+-----------+----------+-----------+
+| OrderID | ProductID | Name           | UnitPrice | Quantity | Price     |
++---------+-----------+----------------+-----------+----------+-----------+
+|       1 |         1 | Dell Computer  |  25000.00 |        6 | 150000.00 |
+|       3 |         2 | HCL Computer   |  20000.00 |        2 |  40000.00 |
+|       2 |         2 | HCL Computer   |  20000.00 |        4 |  80000.00 |
+|       4 |         3 | Apple Mobile   |  40000.00 |        5 | 200000.00 |
+|    NULL |         4 | Samsung Mobile |  25000.00 |     NULL |      NULL |
+|       5 |         5 | Sony Laptop    |  35000.00 |        1 |  35000.00 |
+|    NULL |         6 | Dell Laptop    |  36000.00 |     NULL |      NULL |
+|    NULL |         7 | HP Printer     |  12000.00 |     NULL |      NULL |
+|    NULL |         8 | Canon Printer  |  10000.00 |     NULL |      NULL |
++---------+-----------+----------------+-----------+----------+-----------+
+9 rows in set (0.108 sec)
+
+MariaDB [Lab5DB]> SELECT t1.OrderID, t0.ProductID, t0.Name, t0.UnitPrice, t1.Quantity, t1.Price
+    -> FROM tblProduct AS t0, tblOrder AS t1
+    -> ORDER BY t0.ProductID;
++---------+-----------+----------------+-----------+----------+-----------+
+| OrderID | ProductID | Name           | UnitPrice | Quantity | Price     |
++---------+-----------+----------------+-----------+----------+-----------+
+|       1 |         1 | Dell Computer  |  25000.00 |        6 | 150000.00 |
+|       4 |         1 | Dell Computer  |  25000.00 |        5 | 200000.00 |
+|       3 |         1 | Dell Computer  |  25000.00 |        2 |  40000.00 |
+|       2 |         1 | Dell Computer  |  25000.00 |        4 |  80000.00 |
+|       5 |         1 | Dell Computer  |  25000.00 |        1 |  35000.00 |
+|       3 |         2 | HCL Computer   |  20000.00 |        2 |  40000.00 |
+|       2 |         2 | HCL Computer   |  20000.00 |        4 |  80000.00 |
+|       5 |         2 | HCL Computer   |  20000.00 |        1 |  35000.00 |
+|       1 |         2 | HCL Computer   |  20000.00 |        6 | 150000.00 |
+|       4 |         2 | HCL Computer   |  20000.00 |        5 | 200000.00 |
+|       1 |         3 | Apple Mobile   |  40000.00 |        6 | 150000.00 |
+|       4 |         3 | Apple Mobile   |  40000.00 |        5 | 200000.00 |
+|       3 |         3 | Apple Mobile   |  40000.00 |        2 |  40000.00 |
+|       2 |         3 | Apple Mobile   |  40000.00 |        4 |  80000.00 |
+|       5 |         3 | Apple Mobile   |  40000.00 |        1 |  35000.00 |
+|       2 |         4 | Samsung Mobile |  25000.00 |        4 |  80000.00 |
+|       5 |         4 | Samsung Mobile |  25000.00 |        1 |  35000.00 |
+|       1 |         4 | Samsung Mobile |  25000.00 |        6 | 150000.00 |
+|       4 |         4 | Samsung Mobile |  25000.00 |        5 | 200000.00 |
+|       3 |         4 | Samsung Mobile |  25000.00 |        2 |  40000.00 |
+|       4 |         5 | Sony Laptop    |  35000.00 |        5 | 200000.00 |
+|       3 |         5 | Sony Laptop    |  35000.00 |        2 |  40000.00 |
+|       2 |         5 | Sony Laptop    |  35000.00 |        4 |  80000.00 |
+|       5 |         5 | Sony Laptop    |  35000.00 |        1 |  35000.00 |
+|       1 |         5 | Sony Laptop    |  35000.00 |        6 | 150000.00 |
+|       2 |         6 | Dell Laptop    |  36000.00 |        4 |  80000.00 |
+|       5 |         6 | Dell Laptop    |  36000.00 |        1 |  35000.00 |
+|       1 |         6 | Dell Laptop    |  36000.00 |        6 | 150000.00 |
+|       4 |         6 | Dell Laptop    |  36000.00 |        5 | 200000.00 |
+|       3 |         6 | Dell Laptop    |  36000.00 |        2 |  40000.00 |
+|       3 |         7 | HP Printer     |  12000.00 |        2 |  40000.00 |
+|       2 |         7 | HP Printer     |  12000.00 |        4 |  80000.00 |
+|       5 |         7 | HP Printer     |  12000.00 |        1 |  35000.00 |
+|       1 |         7 | HP Printer     |  12000.00 |        6 | 150000.00 |
+|       4 |         7 | HP Printer     |  12000.00 |        5 | 200000.00 |
+|       5 |         8 | Canon Printer  |  10000.00 |        1 |  35000.00 |
+|       1 |         8 | Canon Printer  |  10000.00 |        6 | 150000.00 |
+|       4 |         8 | Canon Printer  |  10000.00 |        5 | 200000.00 |
+|       3 |         8 | Canon Printer  |  10000.00 |        2 |  40000.00 |
+|       2 |         8 | Canon Printer  |  10000.00 |        4 |  80000.00 |
++---------+-----------+----------------+-----------+----------+-----------+
+40 rows in set (0.001 sec)
+
+MariaDB [Lab5DB]> SELECT t1.OrderID, t0.ProductID, t0.Name, t0.UnitPrice, t1.Quantity, t1.Price, t2.Name AS Customer
+    -> FROM tblProduct AS t0
+    -> INNER JOIN tblOrder AS t1 ON t0.ProductID = t1.ProductID
+    -> INNER JOIN tblCustomer AS t2 ON t1.CustomerID = t2.CustID
+    -> ORDER BY t1.OrderID;
++---------+-----------+---------------+-----------+----------+-----------+----------+
+| OrderID | ProductID | Name          | UnitPrice | Quantity | Price     | Customer |
++---------+-----------+---------------+-----------+----------+-----------+----------+
+|       1 |         1 | Dell Computer |  25000.00 |        6 | 150000.00 | Sam      |
+|       2 |         2 | HCL Computer  |  20000.00 |        4 |  80000.00 | Rahul    |
+|       3 |         2 | HCL Computer  |  20000.00 |        2 |  40000.00 | Hans     |
+|       4 |         3 | Apple Mobile  |  40000.00 |        5 | 200000.00 | Jeetu    |
+|       5 |         5 | Sony Laptop   |  35000.00 |        1 |  35000.00 | Ankit    |
++---------+-----------+---------------+-----------+----------+-----------+----------+
+5 rows in set (0.001 sec)
+
+MariaDB [Lab5DB]> SELECT t1.OrderID, t0.ProductID, t0.Name, t0.UnitPrice, t1.Quantity, t1.Price, t2.Name AS Customer
+    -> FROM tblProduct AS t0
+    -> INNER JOIN tblOrder AS t1 ON t0.ProductID = t1.ProductID
+    -> INNER JOIN tblCustomer AS t2 ON t1.CustomerID = t2.CustID AND t1.ContactNo = t2.ContactNo
+    -> ORDER BY t1.OrderID;
++---------+-----------+---------------+-----------+----------+-----------+----------+
+| OrderID | ProductID | Name          | UnitPrice | Quantity | Price     | Customer |
++---------+-----------+---------------+-----------+----------+-----------+----------+
+|       1 |         1 | Dell Computer |  25000.00 |        6 | 150000.00 | Sam      |
+|       3 |         2 | HCL Computer  |  20000.00 |        2 |  40000.00 | Hans     |
+|       4 |         3 | Apple Mobile  |  40000.00 |        5 | 200000.00 | Jeetu    |
++---------+-----------+---------------+-----------+----------+-----------+----------+
+3 rows in set (0.001 sec)
+
+MariaDB [Lab5DB]>
+
+
+
+

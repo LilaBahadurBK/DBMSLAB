@@ -1,0 +1,428 @@
+Microsoft Windows [Version 10.0.19045.6093]
+(c) Microsoft Corporation. All rights reserved.
+
+C:\Users\HP>mysql -u root
+Welcome to the MariaDB monitor.  Commands end with ; or \g.
+Your MariaDB connection id is 8
+Server version: 10.4.32-MariaDB mariadb.org binary distribution
+
+Copyright (c) 2000, 2018, Oracle, MariaDB Corporation Ab and others.
+
+Type 'help;' or '\h' for help. Type '\c' to clear the current input statement.
+
+MariaDB [(none)]> create database lab6;
+Query OK, 1 row affected (0.047 sec)
+
+MariaDB [(none)]> use lab6;
+Database changed
+MariaDB [lab6]> CREATE TABLE employee (
+    ->     emp_id INT PRIMARY KEY,
+    ->     fname VARCHAR(50),
+    ->     lname VARCHAR(50),
+    ->     salary DECIMAL(10, 2),
+    ->     joindate DATE,
+    ->     dept VARCHAR(50)
+    -> );
+Query OK, 0 rows affected (1.295 sec)
+
+MariaDB [lab6]> show tables;
++----------------+
+| Tables_in_lab6 |
++----------------+
+| employee       |
++----------------+
+1 row in set (0.963 sec)
+
+MariaDB [lab6]> describe employee;
++----------+---------------+------+-----+---------+-------+
+| Field    | Type          | Null | Key | Default | Extra |
++----------+---------------+------+-----+---------+-------+
+| emp_id   | int(11)       | NO   | PRI | NULL    |       |
+| fname    | varchar(50)   | YES  |     | NULL    |       |
+| lname    | varchar(50)   | YES  |     | NULL    |       |
+| salary   | decimal(10,2) | YES  |     | NULL    |       |
+| joindate | date          | YES  |     | NULL    |       |
+| dept     | varchar(50)   | YES  |     | NULL    |       |
++----------+---------------+------+-----+---------+-------+
+6 rows in set (0.354 sec)
+
+MariaDB [lab6]> CREATE TABLE Incentives (
+    ->     emp_id INT,
+    ->     incentive_date DATE,
+    ->     incentive_amt DECIMAL(10, 2),
+    ->     FOREIGN KEY (emp_id) REFERENCES employee(emp_id)
+    -> );
+Query OK, 0 rows affected (0.464 sec)
+
+MariaDB [lab6]> show table;
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near '' at line 1
+MariaDB [lab6]> show tables;
++----------------+
+| Tables_in_lab6 |
++----------------+
+| employee       |
+| incentives     |
++----------------+
+2 rows in set (0.001 sec)
+
+MariaDB [lab6]> describe incentives;
++----------------+---------------+------+-----+---------+-------+
+| Field          | Type          | Null | Key | Default | Extra |
++----------------+---------------+------+-----+---------+-------+
+| emp_id         | int(11)       | YES  | MUL | NULL    |       |
+| incentive_date | date          | YES  |     | NULL    |       |
+| incentive_amt  | decimal(10,2) | YES  |     | NULL    |       |
++----------------+---------------+------+-----+---------+-------+
+3 rows in set (0.043 sec)
+
+MariaDB [lab6]> INSERT INTO employee VALUES
+    -> (1, 'John', 'Smith', 60000, '2020-01-15', 'Computer'),
+    -> (2, 'Roy', 'Jones', 75000, '2019-03-20', 'HR'),
+    -> (3, 'Jane', 'Doe', 55000, '2021-05-10', 'Computer'),
+    -> (4, 'Alice', 'Brown', 80000, '2018-11-05', 'Finance'),
+    -> (5, 'Bob', 'Johnson', 48000, '2022-02-28', 'HR');
+Query OK, 5 rows affected (0.416 sec)
+Records: 5  Duplicates: 0  Warnings: 0
+
+MariaDB [lab6]> show tables;
++----------------+
+| Tables_in_lab6 |
++----------------+
+| employee       |
+| incentives     |
++----------------+
+2 rows in set (0.001 sec)
+
+MariaDB [lab6]> INSERT INTO Incentives VALUES
+    -> (1, '2023-01-10', 5000),
+    -> (1, '2023-06-15', 3000),
+    -> (3, '2023-03-20', 4000),
+    -> (4, '2023-08-05', 6000);
+Query OK, 4 rows affected (0.090 sec)
+Records: 4  Duplicates: 0  Warnings: 0
+
+MariaDB [lab6]> SELECT fname, lname AS Surname FROM employee;
++-------+---------+
+| fname | Surname |
++-------+---------+
+| John  | Smith   |
+| Roy   | Jones   |
+| Jane  | Doe     |
+| Alice | Brown   |
+| Bob   | Johnson |
++-------+---------+
+5 rows in set (0.024 sec)
+
+MariaDB [lab6]> SELECT DISTINCT dept FROM employee;
++----------+
+| dept     |
++----------+
+| Computer |
+| HR       |
+| Finance  |
++----------+
+3 rows in set (0.044 sec)
+
+MariaDB [lab6]> SELECT * FROM employee ORDER BY fname DESC;
++--------+-------+---------+----------+------------+----------+
+| emp_id | fname | lname   | salary   | joindate   | dept     |
++--------+-------+---------+----------+------------+----------+
+|      2 | Roy   | Jones   | 75000.00 | 2019-03-20 | HR       |
+|      1 | John  | Smith   | 60000.00 | 2020-01-15 | Computer |
+|      3 | Jane  | Doe     | 55000.00 | 2021-05-10 | Computer |
+|      5 | Bob   | Johnson | 48000.00 | 2022-02-28 | HR       |
+|      4 | Alice | Brown   | 80000.00 | 2018-11-05 | Finance  |
++--------+-------+---------+----------+------------+----------+
+5 rows in set (0.031 sec)
+
+MariaDB [lab6]> SELECT * FROM employee WHERE fname IN ('John', 'Roy');
++--------+-------+-------+----------+------------+----------+
+| emp_id | fname | lname | salary   | joindate   | dept     |
++--------+-------+-------+----------+------------+----------+
+|      1 | John  | Smith | 60000.00 | 2020-01-15 | Computer |
+|      2 | Roy   | Jones | 75000.00 | 2019-03-20 | HR       |
++--------+-------+-------+----------+------------+----------+
+2 rows in set (0.057 sec)
+
+MariaDB [lab6]> SELECT * FROM employee WHERE salary BETWEEN 50000 AND 80000;
++--------+-------+-------+----------+------------+----------+
+| emp_id | fname | lname | salary   | joindate   | dept     |
++--------+-------+-------+----------+------------+----------+
+|      1 | John  | Smith | 60000.00 | 2020-01-15 | Computer |
+|      2 | Roy   | Jones | 75000.00 | 2019-03-20 | HR       |
+|      3 | Jane  | Doe   | 55000.00 | 2021-05-10 | Computer |
+|      4 | Alice | Brown | 80000.00 | 2018-11-05 | Finance  |
++--------+-------+-------+----------+------------+----------+
+4 rows in set (0.003 sec)
+
+MariaDB [lab6]> SELECT i.incentive_date, i.incentive_amt
+    -> FROM Incentives i
+    -> JOIN employee e ON i.emp_id = e.emp_id
+    -> WHERE e.dept = 'Computer';
++----------------+---------------+
+| incentive_date | incentive_amt |
++----------------+---------------+
+| 2023-01-10     |       5000.00 |
+| 2023-06-15     |       3000.00 |
+| 2023-03-20     |       4000.00 |
++----------------+---------------+
+3 rows in set (0.160 sec)
+
+MariaDB [lab6]> CREATE TABLE customer (
+    ->     custno INT PRIMARY KEY,
+    ->     city VARCHAR(50)
+    -> );
+Query OK, 0 rows affected (0.749 sec)
+
+MariaDB [lab6]> INSERT INTO customer VALUES
+    -> (97, 'PKR'),
+    -> (98, 'KTM'),
+    -> (99, 'BTW'),
+    -> (100, 'PKR'),
+    -> (101, 'KTM');
+Query OK, 5 rows affected (0.107 sec)
+Records: 5  Duplicates: 0  Warnings: 0
+
+MariaDB [lab6]> CREATE TABLE salary (
+    ->     empno INT,
+    ->     basic DECIMAL(10, 2),
+    ->     allowance DECIMAL(10, 2)
+    -> );
+Query OK, 0 rows affected (0.675 sec)
+
+MariaDB [lab6]> describe salary;
++-----------+---------------+------+-----+---------+-------+
+| Field     | Type          | Null | Key | Default | Extra |
++-----------+---------------+------+-----+---------+-------+
+| empno     | int(11)       | YES  |     | NULL    |       |
+| basic     | decimal(10,2) | YES  |     | NULL    |       |
+| allowance | decimal(10,2) | YES  |     | NULL    |       |
++-----------+---------------+------+-----+---------+-------+
+3 rows in set (0.044 sec)
+
+MariaDB [lab6]> describe customer;
++--------+-------------+------+-----+---------+-------+
+| Field  | Type        | Null | Key | Default | Extra |
++--------+-------------+------+-----+---------+-------+
+| custno | int(11)     | NO   | PRI | NULL    |       |
+| city   | varchar(50) | YES  |     | NULL    |       |
++--------+-------------+------+-----+---------+-------+
+2 rows in set (0.126 sec)
+
+MariaDB [lab6]> INSERT INTO salary VALUES
+    -> (1, 50000, 5000),
+    -> (2, 60000, 6000),
+    -> (3, 70000, 7000),
+    -> (4, 80000, 8000),
+    -> (5, 90000, 9000);
+Query OK, 5 rows affected (0.144 sec)
+Records: 5  Duplicates: 0  Warnings: 0
+
+MariaDB [lab6]> describe salary;
++-----------+---------------+------+-----+---------+-------+
+| Field     | Type          | Null | Key | Default | Extra |
++-----------+---------------+------+-----+---------+-------+
+| empno     | int(11)       | YES  |     | NULL    |       |
+| basic     | decimal(10,2) | YES  |     | NULL    |       |
+| allowance | decimal(10,2) | YES  |     | NULL    |       |
++-----------+---------------+------+-----+---------+-------+
+3 rows in set (0.022 sec)
+
+MariaDB [lab6]> SELECT * FROM customer WHERE custno BETWEEN 98 AND 100;
++--------+------+
+| custno | city |
++--------+------+
+|     98 | KTM  |
+|     99 | BTW  |
+|    100 | PKR  |
++--------+------+
+3 rows in set (0.097 sec)
+
+MariaDB [lab6]> SELECT * FROM customer WHERE city IN ('PKR', 'KTM', 'BTW');
++--------+------+
+| custno | city |
++--------+------+
+|     97 | PKR  |
+|     98 | KTM  |
+|     99 | BTW  |
+|    100 | PKR  |
+|    101 | KTM  |
++--------+------+
+5 rows in set (0.001 sec)
+
+MariaDB [lab6]> SELECT COUNT(*) FROM salary;
++----------+
+| COUNT(*) |
++----------+
+|        5 |
++----------+
+1 row in set (0.123 sec)
+
+MariaDB [lab6]> SELECT AVG(basic) FROM salary;
++--------------+
+| AVG(basic)   |
++--------------+
+| 70000.000000 |
++--------------+
+1 row in set (0.001 sec)
+
+MariaDB [lab6]> SELECT MAX(basic) FROM salary;
++------------+
+| MAX(basic) |
++------------+
+|   90000.00 |
++------------+
+1 row in set (0.004 sec)
+
+MariaDB [lab6]> SELECT MIN(basic) FROM salary;
++------------+
+| MIN(basic) |
++------------+
+|   50000.00 |
++------------+
+1 row in set (0.000 sec)
+
+MariaDB [lab6]> Bye
+Ctrl-C -- exit!
+
+C:\Users\HP>mysql -u root
+Welcome to the MariaDB monitor.  Commands end with ; or \g.
+Your MariaDB connection id is 9
+Server version: 10.4.32-MariaDB mariadb.org binary distribution
+
+Copyright (c) 2000, 2018, Oracle, MariaDB Corporation Ab and others.
+
+Type 'help;' or '\h' for help. Type '\c' to clear the current input statement.
+
+MariaDB [(none)]> use lab6
+Database changed
+MariaDB [lab6]> SELECT SUM(basic) FROM salary;
++------------+
+| SUM(basic) |
++------------+
+|  350000.00 |
++------------+
+1 row in set (0.001 sec)
+
+MariaDB [lab6]> SELECT MAX(basic) FROM salary WHERE basic < (SELECT MAX(basic) FROM salary);
++------------+
+| MAX(basic) |
++------------+
+|   80000.00 |
++------------+
+1 row in set (0.115 sec)
+
+MariaDB [lab6]> CREATE TABLE Store_Information (
+    ->     Store_Name VARCHAR(50),
+    ->     Sales DECIMAL(10, 2),
+    ->     Txn_Date DATE
+    -> );
+Query OK, 0 rows affected (0.375 sec)
+
+MariaDB [lab6]> describe  Store_Information
+    -> ;
++------------+---------------+------+-----+---------+-------+
+| Field      | Type          | Null | Key | Default | Extra |
++------------+---------------+------+-----+---------+-------+
+| Store_Name | varchar(50)   | YES  |     | NULL    |       |
+| Sales      | decimal(10,2) | YES  |     | NULL    |       |
+| Txn_Date   | date          | YES  |     | NULL    |       |
++------------+---------------+------+-----+---------+-------+
+3 rows in set (0.137 sec)
+
+MariaDB [lab6]> CREATE TABLE Geography (
+    ->     Region_Name VARCHAR(50),
+    ->     Store_Name VARCHAR(50)
+    -> );
+Query OK, 0 rows affected (0.304 sec)
+
+MariaDB [lab6]> describe Geography;
++-------------+-------------+------+-----+---------+-------+
+| Field       | Type        | Null | Key | Default | Extra |
++-------------+-------------+------+-----+---------+-------+
+| Region_Name | varchar(50) | YES  |     | NULL    |       |
+| Store_Name  | varchar(50) | YES  |     | NULL    |       |
++-------------+-------------+------+-----+---------+-------+
+2 rows in set (0.117 sec)
+
+MariaDB [lab6]> INSERT INTO Store_Information VALUES
+    -> ('Los Angeles', 1500, '1999-01-05'),
+    -> ('San Diego', 250, '1999-01-07'),
+    -> ('Los Angeles', 300, '1999-01-08'),
+    -> ('Boston', 700, '1999-01-08');
+Query OK, 4 rows affected (0.149 sec)
+Records: 4  Duplicates: 0  Warnings: 0
+
+MariaDB [lab6]> INSERT INTO Geography VALUES
+    -> ('East', 'Boston'),
+    -> ('East', 'New York'),
+    -> ('West', 'Los Angeles'),
+    -> ('West', 'San Diego');
+Query OK, 4 rows affected (0.091 sec)
+Records: 4  Duplicates: 0  Warnings: 0
+
+MariaDB [lab6]> select*from Store_Information;
++-------------+---------+------------+
+| Store_Name  | Sales   | Txn_Date   |
++-------------+---------+------------+
+| Los Angeles | 1500.00 | 1999-01-05 |
+| San Diego   |  250.00 | 1999-01-07 |
+| Los Angeles |  300.00 | 1999-01-08 |
+| Boston      |  700.00 | 1999-01-08 |
++-------------+---------+------------+
+4 rows in set (0.001 sec)
+
+MariaDB [lab6]> select*from geography;
++-------------+-------------+
+| Region_Name | Store_Name  |
++-------------+-------------+
+| East        | Boston      |
+| East        | New York    |
+| West        | Los Angeles |
+| West        | San Diego   |
++-------------+-------------+
+4 rows in set (0.001 sec)
+
+MariaDB [lab6]> SELECT A1.Region_Name REGION, SUM(A2.Sales) SALES
+    -> FROM Geography A1
+    -> JOIN Store_Information A2 ON A1.Store_Name = A2.Store_Name
+    -> GROUP BY A1.Region_Name;
++--------+---------+
+| REGION | SALES   |
++--------+---------+
+| East   |  700.00 |
+| West   | 2050.00 |
++--------+---------+
+2 rows in set (0.112 sec)
+
+MariaDB [lab6]> SELECT A1.Store_Name STORE, SUM(A2.Sales) SALES
+    -> FROM Geography A1
+    -> INNER JOIN Store_Information A2 ON A1.Store_Name = A2.Store_Name
+    -> GROUP BY A1.Store_Name;
++-------------+---------+
+| STORE       | SALES   |
++-------------+---------+
+| Boston      |  700.00 |
+| Los Angeles | 1800.00 |
+| San Diego   |  250.00 |
++-------------+---------+
+3 rows in set (0.001 sec)
+
+MariaDB [lab6]> SELECT A1.Store_Name STORE, SUM(A2.Sales) SALES
+    -> FROM Geography A1
+    -> LEFT OUTER JOIN Store_Information A2 ON A1.Store_Name = A2.Store_Name
+    -> GROUP BY A1.Store_Name;
++-------------+---------+
+| STORE       | SALES   |
++-------------+---------+
+| Boston      |  700.00 |
+| Los Angeles | 1800.00 |
+| New York    |    NULL |
+| San Diego   |  250.00 |
++-------------+---------+
+4 rows in set (0.003 sec)
+
+MariaDB [lab6]> DROP DATABASE Lab6;
+Query OK, 6 rows affected (1.107 sec)
+
+MariaDB [(none)]>
